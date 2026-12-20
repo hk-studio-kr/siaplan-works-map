@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIAPLAN 작품 지도</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#fff;--ink:#111;--mute:#8a8a8a;--line:#e6e6e6;--soft:#f4f4f2;--acc:#ff4b1f;--w:380px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--soft);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+#map{position:fixed;inset:0 0 0 var(--w)}
+aside{position:fixed;top:0;left:0;bottom:0;width:var(--w);background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
+header{padding:22px 22px 14px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}
+h1{display:flex;align-items:flex-end;gap:10px}h1 img{display:block;height:34px;width:auto}
+h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
+.views{display:flex;gap:0;margin-top:14px;border:1px solid var(--line);border-radius:999px;padding:3px;width:max-content}
+.views button{border:0;background:none;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;min-height:32px}
+.views button[aria-pressed=true]{background:var(--ink);color:#fff}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:240px;background:#f4f4f2;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;cursor:zoom-in}
+.ghead{position:relative}
+.gnav{position:absolute;bottom:10px;right:10px;display:flex;gap:6px;align-items:center;color:#fff;font-size:12px}
+.gnav button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;cursor:pointer;font-size:16px}
+#card h2{margin:0 0 4px;font-size:22px;line-height:1.2;letter-spacing:-.02em}
+#card .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
+#card .x{z-index:2}
+#card p{white-space:pre-line}
+#lb{position:fixed;inset:0;background:rgba(10,10,10,.96);z-index:10;display:none}
+#lb.show{display:block}
+#lb .gal{height:100%;background:none}
+#lb .gal img{object-fit:contain;cursor:default}
+#lb .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px;cursor:pointer;z-index:2}
+#lb .gnav{bottom:20px;right:50%;transform:translateX(50%)}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+#q{width:100%;margin-top:16px;height:42px;border:1px solid var(--line);border-radius:999px;padding:0 16px;font-size:16px;background:var(--soft);outline:none}
+#q:focus{border-color:var(--ink);background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips button:focus-visible,.item:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.count{padding:8px 22px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+#list{flex:1;overflow-y:auto;margin:0;padding:0;list-style:none}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.item:hover,.item.on{background:var(--soft)}
+.item.on .th{box-shadow:0 0 0 3px var(--acc)}
+.th{width:64px;height:64px;border-radius:4px;background:#ddd center/cover;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px}
+.item b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-right:4px;color:#555}
+#card{position:fixed;right:20px;top:20px;width:360px;max-height:calc(100% - 40px);overflow-y:auto;background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.18);z-index:4;display:none}
+#card.show{display:block}
+#card .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
+#card .body{padding:18px}
+#card dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 12px;margin:0 0 14px;font-size:14px}
+#card dt{color:var(--mute)}#card dd{margin:0}
+#card p{margin:0 0 14px;font-size:14px}
+#card .links{display:flex;gap:8px;flex-wrap:wrap}
+#card .links a{font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none}
+#card .note{font-size:12px;color:var(--mute);margin-top:12px}
+.maplibregl-ctrl-attrib{font-size:10px}
+.maplibregl-popup-content{font:600 13px Pretendard,sans-serif;padding:6px 10px;border-radius:3px}
+.toggle{display:none}
+@media(max-width:760px){
+ :root{--w:0px}
+ #map{inset:0}
+ aside{top:auto;width:100%;height:46%;border-right:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;transition:height .25s}
+ aside.min{height:150px}
+ header{padding:14px 16px 10px}
+ .sub{display:none} h1 img{height:26px} .views{margin-top:10px} #q{margin-top:10px;height:40px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:10px} .chips button{flex:none}
+ aside{height:56%}
+ .toggle{display:block;margin:0 auto 6px;width:44px;height:5px;border-radius:3px;background:#ccc;border:0;cursor:pointer}
+ #card{left:10px;right:10px;top:10px;width:auto;max-height:52%}
+ .gal{height:170px}
+ .item{padding:12px 16px}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="작품 위치 지도"></div>
+<aside id="side">
+ <header>
+  <button class="toggle" id="tg" aria-label="목록 펼치기/접기"></button>
+  <h1><img src="logo.png" alt="SIAPLAN" width="134" height="34"><span>Works Map</span></h1>
+  <div class="sub">시아플랜건축사사무소 설계 작품</div>
+  <div class="views" id="views"><button type="button" data-v="kr" aria-pressed="true">국내</button><button type="button" data-v="world" aria-pressed="false">전체 · 해외</button></div>
+  <input id="q" type="search" placeholder="작품명, 지역 검색" autocomplete="off">
+  <div class="chips" id="chips"></div>
+ </header>
+ <div class="count" id="count"></div>
+ <ul id="list"></ul>
+</aside>
+<article id="card" aria-live="polite"></article>
+<div id="lb" role="dialog" aria-label="사진 크게 보기"></div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+// ---- 지도 스타일 (직접 디자인한 밝은 회색 미니멀 스타일) ----
+const C = {land:'#f2f1ee', water:'#cfd8dc', park:'#e4e8df', road:'#ffffff', roadMajor:'#ffffff', casing:'#e0dfdb', building:'#e6e4e0', label:'#6f6f6f', labelStrong:'#2b2b2b', halo:'#f2f1ee', boundary:'#c9c7c2'};
+const NAME = ['coalesce', ['get','name:ko'], ['get','name'], ['get','name:latin']];
+const FONT = ['Noto Sans Regular'], FONTB = ['Noto Sans Bold'];
+const z = (a,b)=>['interpolate',['exponential',1.5],['zoom'],...a.flatMap((v,i)=>[v,b[i]])];
+const style = {
+ version:8,
+ glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+ sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
+ layers:[
+  {id:'bg',type:'background',paint:{'background-color':C.land}},
+  {id:'park',type:'fill',source:'om','source-layer':'park',paint:{'fill-color':C.park}},
+  {id:'landcover',type:'fill',source:'om','source-layer':'landcover',filter:['in',['get','class'],['literal',['wood','grass']]],paint:{'fill-color':C.park,'fill-opacity':.6}},
+  {id:'water',type:'fill',source:'om','source-layer':'water',paint:{'fill-color':C.water}},
+  {id:'waterway',type:'line',source:'om','source-layer':'waterway',paint:{'line-color':C.water,'line-width':z([8,14],[.5,2])}},
+  {id:'building',type:'fill',source:'om','source-layer':'building',minzoom:14,paint:{'fill-color':C.building,'fill-outline-color':'#d8d6d1'}},
+  {id:'road-casing',type:'line',source:'om','source-layer':'transportation',filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary']]],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':C.casing,'line-width':z([6,10,14,18],[0,1.5,6,22])}},
+  {id:'road-minor',type:'line',source:'om','source-layer':'transportation',minzoom:13,filter:['in',['get','class'],['literal',['minor','service']]],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':C.road,'line-width':z([13,18],[.5,10])}},
+  {id:'road',type:'line',source:'om','source-layer':'transportation',filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary']]],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':C.roadMajor,'line-width':z([6,10,14,18],[0,.8,4.5,19])}},
+  {id:'rail',type:'line',source:'om','source-layer':'transportation',minzoom:10,filter:['==',['get','class'],'rail'],paint:{'line-color':'#d3d1cc','line-width':1,'line-dasharray':[3,3]}},
+  {id:'boundary',type:'line',source:'om','source-layer':'boundary',filter:['<=',['get','admin_level'],4],paint:{'line-color':C.boundary,'line-width':.8,'line-dasharray':[2,2]}},
+  {id:'water-name',type:'symbol',source:'om','source-layer':'water_name',layout:{'text-field':NAME,'text-font':FONT,'text-size':12},paint:{'text-color':'#8fa3ab','text-halo-color':C.water,'text-halo-width':1}},
+  {id:'road-name',type:'symbol',source:'om','source-layer':'transportation_name',minzoom:14,layout:{'symbol-placement':'line','text-field':NAME,'text-font':FONT,'text-size':11},paint:{'text-color':C.label,'text-halo-color':'#fff','text-halo-width':1.5}},
+  {id:'place-small',type:'symbol',source:'om','source-layer':'place',minzoom:11,filter:['in',['get','class'],['literal',['suburb','quarter','neighbourhood','village']]],layout:{'text-field':NAME,'text-font':FONT,'text-size':z([11,16],[11,14])},paint:{'text-color':C.label,'text-halo-color':C.halo,'text-halo-width':1.5}},
+  {id:'place-city',type:'symbol',source:'om','source-layer':'place',filter:['in',['get','class'],['literal',['city','town']]],layout:{'text-field':NAME,'text-font':FONTB,'text-size':z([5,12],[11,18])},paint:{'text-color':C.labelStrong,'text-halo-color':C.halo,'text-halo-width':1.5}}
+ ]
+};
+
+// ---- 데이터 ----
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const USES = ['전체','초고층·복합','문화','주거·마스터플랜','교육·연구','업무·산업'];
+const TONE = {'초고층·복합':'#2b2b2b','문화':'#6b5b4b','주거·마스터플랜':'#4f5d55','교육·연구':'#4a5568','업무·산업':'#5a5a5a'};
+let all = [];
+let use = '전체', q = '', sel = null;
+
+const chips = document.getElementById('chips'), list = document.getElementById('list'),
+      count = document.getElementById('count'), card = document.getElementById('card'), side = document.getElementById('side');
+chips.innerHTML = USES.map(u => `<button type="button" data-u="${esc(u)}" aria-pressed="${u===use}">${esc(u)}</button>`).join('');
+
+const shown = () => all.filter(w => (use==='전체' || w.use===use) &&
+  (!q || [w.name,w.addr,w.program,w.year].join(' ').toLowerCase().includes(q)));
+
+function renderList(){
+  const s = shown();
+  count.textContent = `${s.length}개 작품` + (s.some(w=>!w.has) ? ` · 지도 위치 없음 ${s.filter(w=>!w.has).length}` : '');
+  list.innerHTML = s.map(w => `<li class="item${sel===w.id?' on':''}" tabindex="0" data-id="${esc(w.id)}">
+    <div class="th" style="background-color:${TONE[w.use]||'#444'}${w.thumb?`;background-image:url('${esc(w.thumb)}')`:''}">${w.thumb?'':esc((w.name||'?').trim()[0])}</div>
+    <div><b>${esc(w.name)}</b><small>${esc(w.addr || (w.overseas?'해외':''))}</small>
+    <small>${w.status?`<span class="tag">${esc(w.status)}</span>`:''}${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</small></div></li>`).join('');
+  try { map.getSource('works')?.setData(geo(s)); } catch {}
+}
+const geo = s => ({type:'FeatureCollection', features: s.filter(w=>w.has).map(w => ({type:'Feature', id: all.indexOf(w), properties:{id:w.id, name:w.name}, geometry:{type:'Point', coordinates:[w.lng,w.lat]}}))});
+
+function open(id, fly){
+  const w = all.find(x => x.id === id); if (!w) return;
+  sel = id;
+  const rows = [['용도',w.program||w.use],['위치',w.addr],['연도',w.year],['대지면적',w.site],['연면적',w.gfa],['규모',w.floors],['구조',w.struct],['발주처',w.client],['수상',w.award],['진행',w.status]].filter(r=>r[1]);
+  const kakao = w.has ? `https://map.kakao.com/link/map/${encodeURIComponent(w.name)},${w.lat},${w.lng}` : '';
+  const ph = w.photos || [];
+  card.innerHTML = `<div class="ghead">${ph.length ? gal(ph,'cg') : `<div class="gal" style="background:${TONE[w.use]||'#222'}"></div>`}<button class="x" id="x" aria-label="닫기">×</button></div>
+   <div class="body"><h2>${esc(w.name)}</h2><div class="meta">${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</div><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+   ${w.desc?`<p>${esc(w.desc)}</p>`:''}
+   <div class="links">${kakao?`<a href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵에서 보기</a>`:''}${w.src&&/^https?:/.test(w.src)?`<a href="${esc(w.src)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''}</div>
+   ${w.approx?'<div class="note">위치는 동·지구 단위 추정 좌표입니다.</div>':''}
+   ${!w.has?'<div class="note">지도 위치 정보가 없는 작품입니다.</div>':''}</div>`;
+  card.classList.add('show');
+  document.getElementById('x').onclick = close;
+  wire(card, ph.length);
+  card.querySelectorAll('#cg img').forEach((im,i) => im.onclick = () => lightbox(ph, i));
+  map.setFilter('sel', ['==', ['get','id'], id]);
+  if (fly && w.has) map.flyTo({center:[w.lng,w.lat], zoom:Math.max(map.getZoom(),15), padding: innerWidth>760?{right:400}:{bottom:innerHeight*.45}, essential:true});
+  renderList();
+  list.querySelector('.on')?.scrollIntoView({block:'nearest'});
+}
+function gal(ph, id){
+  return `<div class="gal" id="${id}" tabindex="0">${ph.map((u,i)=>`<img src="${esc(u)}" alt="" loading="${i?'lazy':'eager'}" decoding="async">`).join('')}</div>`+
+    (ph.length>1?`<div class="gnav"><button type="button" class="pv" aria-label="이전 사진">‹</button><span class="pn">1 / ${ph.length}</span><button type="button" class="nx" aria-label="다음 사진">›</button></div>`:'');
+}
+function wire(root, n){
+  const g = root.querySelector('.gal'), pn = root.querySelector('.pn'); if (!g || n<2) return;
+  const cur = () => Math.round(g.scrollLeft / g.clientWidth);
+  const go = d => g.scrollTo({left: ((cur()+d+n)%n) * g.clientWidth, behavior:'smooth'});
+  root.querySelector('.pv').onclick = () => go(-1); root.querySelector('.nx').onclick = () => go(1);
+  g.onscroll = () => { pn.textContent = `${cur()+1} / ${n}`; };
+  g.onkeydown = e => { if (e.key==='ArrowLeft') go(-1); if (e.key==='ArrowRight') go(1); };
+  return go;
+}
+const lb = document.getElementById('lb');
+function lightbox(ph, i){
+  lb.innerHTML = gal(ph,'lg') + '<button class="x" id="lbx" aria-label="닫기">×</button>';
+  lb.classList.add('show');
+  const g = lb.querySelector('.gal'); wire(lb, ph.length);
+  requestAnimationFrame(() => { g.scrollLeft = i * g.clientWidth; g.focus(); });
+  document.getElementById('lbx').onclick = () => lb.classList.remove('show');
+}
+function close(){ sel=null; card.classList.remove('show'); map.setFilter('sel',['==',['get','id'],'']); renderList(); }
+
+// ---- 지도 ----
+const map = new maplibregl.Map({container:'map', style, center:[127.6,36.3], zoom:innerWidth>760?6.6:5.8, attributionControl:{compact:true, customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}, localIdeographFontFamily:"Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"});
+map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'bottom-right');
+
+map.on('load', () => {
+  map.addSource('works', {type:'geojson', data:geo(shown()), cluster:true, clusterRadius:38, clusterMaxZoom:13});
+  map.addLayer({id:'cl', type:'circle', source:'works', filter:['has','point_count'], paint:{'circle-color':'#111','circle-radius':['step',['get','point_count'],14,10,18,30,24],'circle-stroke-color':'#fff','circle-stroke-width':2}});
+  map.addLayer({id:'cl-n', type:'symbol', source:'works', filter:['has','point_count'], layout:{'text-field':['get','point_count_abbreviated'],'text-font':FONTB,'text-size':12}, paint:{'text-color':'#fff'}});
+  map.addLayer({id:'pt', type:'circle', source:'works', filter:['!',['has','point_count']], paint:{'circle-color':'#111','circle-radius':z([9,16],[4,8]),'circle-stroke-color':'#fff','circle-stroke-width':1.5}});
+  map.addLayer({id:'sel', type:'circle', source:'works', filter:['==',['get','id'],''], paint:{'circle-color':'#ff4b1f','circle-radius':z([9,16],[7,12]),'circle-stroke-color':'#fff','circle-stroke-width':3}});
+  map.addLayer({id:'pt-label', type:'symbol', source:'works', minzoom:14, filter:['!',['has','point_count']], layout:{'text-field':['get','name'],'text-font':FONTB,'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-max-width':10}, paint:{'text-color':'#111','text-halo-color':'#fff','text-halo-width':1.6}});
+
+  const pop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:10});
+  for (const L of ['pt','sel']) {
+    map.on('click', L, e => open(e.features[0].properties.id, true));
+    map.on('mouseenter', L, e => { map.getCanvas().style.cursor='pointer'; pop.setLngLat(e.features[0].geometry.coordinates).setText(e.features[0].properties.name).addTo(map); });
+    map.on('mouseleave', L, () => { map.getCanvas().style.cursor=''; pop.remove(); });
+  }
+  map.on('click', 'cl', async e => {
+    const f = e.features[0], zm = await map.getSource('works').getClusterExpansionZoom(f.properties.cluster_id);
+    map.easeTo({center:f.geometry.coordinates, zoom:zm});
+  });
+  map.on('mouseenter','cl',()=>map.getCanvas().style.cursor='pointer');
+  map.on('mouseleave','cl',()=>map.getCanvas().style.cursor='');
+});
+
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; use = b.dataset.u;
+  chips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b)); renderList(); });
+document.getElementById('q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); renderList(); });
+list.addEventListener('click', e => { const li = e.target.closest('.item'); if (li) open(li.dataset.id, true); });
+list.addEventListener('keydown', e => { if (e.key==='Enter') { const li = e.target.closest('.item'); if (li) open(li.dataset.id, true); } });
+document.getElementById('tg').addEventListener('click', () => side.classList.toggle('min'));
+addEventListener('keydown', e => { if (e.key==='Escape') { if (lb.classList.contains('show')) lb.classList.remove('show'); else close(); } });
+const views = document.getElementById('views');
+function setView(v){
+  views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===v));
+  if (v==='world') map.fitBounds([[-85,-65],[180,60]], {padding:40, duration:800});
+  else map.flyTo({center:[127.6,36.3], zoom: innerWidth>760?6.6:5.8, duration:800});
+}
+views.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+count.textContent = '작품 불러오는 중…';
+fetch('works.json').then(r => r.json()).then(d => {
+  all = d.map(w => ({...w, has: typeof w.lat === 'number' && typeof w.lng === 'number'}));
+  renderList();
+}).catch(() => { count.textContent = '작품 목록을 불러오지 못했어요. 새로고침해 주세요.'; });
+}
+</script>
+</body>
+</html>
