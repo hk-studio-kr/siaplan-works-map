@@ -7,13 +7,13 @@
 <meta name="robots" content="noindex,nofollow">
 <script>try{var t=localStorage.getItem('theme')||'auto';document.documentElement.dataset.mode=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch(e){}</script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="fonts/pretendard.css">
 <style>
 :root{--bg:#fff;--ink:#111;--mute:#8a8a8a;--line:#e6e6e6;--soft:#f4f4f2;--card:#fff;--acc:#ff4b1f;--w:380px;color-scheme:light}
 :root[data-mode=dark]{--bg:#161719;--ink:#ececec;--mute:#8d9096;--line:#2a2c30;--soft:#1e2023;--card:#1c1d20;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--soft);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{font:400 15px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--soft);overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 #map{position:fixed;inset:0 0 0 var(--w)}
 aside{position:fixed;top:0;left:0;bottom:0;width:var(--w);background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
@@ -83,7 +83,7 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
 #card .links a{font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none}
 #card .note{font-size:12px;color:var(--mute);margin-top:12px}
 .maplibregl-ctrl-attrib{font-size:10px}
-.maplibregl-popup-content{font:600 13px Pretendard,sans-serif;padding:6px 10px;border-radius:3px;background:var(--card);color:var(--ink)}
+.maplibregl-popup-content{font:600 13px 'Pretendard Variable',Pretendard,sans-serif;padding:6px 10px;border-radius:3px;background:var(--card);color:var(--ink)}
 .maplibregl-popup-tip{display:none}
 :root[data-mode=dark] .maplibregl-ctrl-group{background:#2a2c30}:root[data-mode=dark] .maplibregl-ctrl-icon{filter:invert(1)}
 :root[data-mode=dark] .maplibregl-ctrl-attrib{background:rgba(22,23,25,.8);color:#999}:root[data-mode=dark] .maplibregl-ctrl-attrib a{color:#bbb}
@@ -92,67 +92,95 @@ header{position:relative}
 #theme svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.8}
 #theme:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .toggle{display:none}
+.srow{display:flex;gap:8px;margin-top:16px}.srow #q{margin-top:0;flex:1}
+#fbtn{display:none;flex:none;align-items:center;gap:5px;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;cursor:pointer}
+#fbtn svg,#showList svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
+#fbtn b{min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+#fbtn[aria-expanded=true]{border-color:var(--ink)}
+#fbtn b[hidden]{display:none}
+#showList{display:none;position:fixed;z-index:4;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.2);align-items:center;gap:6px;font-size:14px;cursor:pointer}
+/* 휴대폰 세로: 바텀시트 (끌어서 높이 조절) */
 @media (max-width:760px) and (min-height:521px), (max-width:560px){
  :root{--w:0px}
  #map{inset:0}
- aside{top:auto;width:100%;height:46%;border-right:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;transition:height .25s}
- aside.min{height:150px}
- header{padding:14px 16px 10px}
- .sub{display:none} h1 img{height:26px} .views{margin-top:10px} #q{margin-top:10px;height:40px}
- .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:10px} .chips button{flex:none}
- aside{height:60%} .hist{height:18px} .yr{margin-top:8px}
- #theme{top:20px;right:14px;height:32px} .toggle{display:block;margin:0 auto 6px;width:44px;height:5px;border-radius:3px;background:#ccc;border:0;cursor:pointer}
- #card{left:10px;right:10px;top:10px;width:auto;max-height:calc(100% - 170px)}
+ aside{top:auto;width:100%;height:50%;border-right:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);transition:height .28s cubic-bezier(.2,.8,.2,1)}
+ aside.drag{transition:none}
+ header{padding:6px 16px 10px}
+ .grab{touch-action:none;cursor:grab;padding-top:2px}
+ .toggle{display:block;margin:0 auto 8px;width:40px;height:5px;border-radius:3px;background:var(--line)}
+ .sub{display:none} h1 img{height:22px} h1 span{font-size:13px}
+ #theme{top:16px;right:14px;height:30px;padding:0 9px}
+ .srow{margin-top:10px} #q{height:40px} #fbtn{display:flex;height:40px}
+ .filters{display:none;padding-top:4px} aside.fopen .filters{display:block}
+ .views{margin-top:8px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:10px;touch-action:pan-x} .chips button{flex:none}
+ .hist{height:18px} .yr{margin-top:8px} .rng{touch-action:none}
+ .count{padding:6px 16px}
+ .item{grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 16px}
+ .th{width:52px;height:52px;font-size:17px}
+ #list{padding-bottom:env(safe-area-inset-bottom)}
+ #card{left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));width:auto;max-height:calc(100% - 190px)}
  .gal{height:170px}
- .item{padding:12px 16px}
 }
-/* 휴대폰 가로 모드: 낮은 화면 */
+/* 휴대폰 가로: 왼쪽 패널 (밀어서 숨김) */
 @media(max-height:520px) and (min-width:561px){
- :root{--w:clamp(280px,38vw,340px)}
- aside{overflow-y:auto;padding-left:env(safe-area-inset-left)}
+ :root{--w:clamp(260px,34vw,300px)}
+ #map{inset:0}
+ aside{overflow-y:auto;padding-left:env(safe-area-inset-left);width:calc(var(--w) + env(safe-area-inset-left));box-shadow:4px 0 20px rgba(0,0,0,.12);transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+ aside.hid{transform:translateX(-105%)}
+ aside.hid ~ #showList{display:flex}
  #list{flex:none;overflow:visible}
- header{padding:12px 14px 8px}
- .sub{display:none} h1 img{height:24px} h1 span{font-size:13px}
- #theme{top:10px;right:10px;height:30px;padding:0 9px}
+ header{padding:10px 12px 8px}
+ .sub{display:none} h1 img{height:20px} h1 span{font-size:12px}
+ #theme{top:8px;right:8px;height:28px;padding:0 8px}
+ .srow{margin-top:8px} #q{height:36px;font-size:15px} #fbtn{display:flex;height:36px;padding:0 10px}
+ .filters{display:none} aside.fopen .filters{display:block}
  .views{margin-top:8px} .views button{min-height:28px;padding:3px 12px}
- #q{margin-top:8px;height:36px}
- .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px} .chips button{flex:none;min-height:30px;padding:4px 10px}
- .yr{margin-top:8px} .hist{height:16px}
- .count{padding:6px 14px}
- .item{grid-template-columns:48px minmax(0,1fr);gap:10px;padding:8px 14px}
- .th{width:48px;height:48px;font-size:16px}
- #card{top:8px;right:calc(8px + env(safe-area-inset-right));width:min(340px,calc(100% - var(--w) - 24px));max-height:calc(100% - 16px)}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px;touch-action:pan-x} .chips button{flex:none;min-height:30px;padding:4px 10px}
+ .yr{margin-top:8px} .hist{height:16px} .rng{touch-action:none}
+ .count{padding:6px 12px} .lg{display:none}
+ .item{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:8px 12px}
+ .th{width:44px;height:44px;font-size:15px}
+ #card{top:8px;right:calc(8px + env(safe-area-inset-right));width:min(340px,calc(100% - 24px));max-height:calc(100% - 16px)}
  .gal{height:150px}
  .maplibregl-ctrl-bottom-right{margin-right:env(safe-area-inset-right)}
 }
-/* 휴대폰 세로 모드: 아래쪽 안전 영역 */
-@media (max-width:760px) and (min-height:521px), (max-width:560px){
- #list{padding-bottom:env(safe-area-inset-bottom)}
- #card{top:calc(10px + env(safe-area-inset-top))}
-}
-@media(prefers-reduced-motion:reduce){aside{transition:none}}
+/* 프리텐다드 굵기 체계: 제목 700 · 강조 600 · 버튼/라벨 500 · 본문 400 · 보조 300 */
+body{letter-spacing:-.01em}
+#card h2,.yh b{font-weight:700}
+.item b{font-weight:600}
+.chips button,.views button,#fbtn,#theme,#showList,#card .links a,.yh button,.tag{font-weight:500}
+#card dd,#card p,#q{font-weight:400}
+h1 span,.sub,#card dt,#card .meta,.item small,.count,.yh span,#card .note{font-weight:300}
+#card p{line-height:1.7}
+@media(prefers-reduced-motion:reduce){aside{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="map" aria-label="작품 위치 지도"></div>
 <aside id="side">
  <header>
-  <button class="toggle" id="tg" aria-label="목록 펼치기/접기"></button>
-  <button type="button" id="theme" aria-label="화면 모드 바꾸기"></button>
-  <h1><img id="logo" src="logo.png" alt="SIAPLAN" width="134" height="34"><span>Works Map</span></h1>
-  <div class="sub">시아플랜건축사사무소 설계 작품</div>
-  <div class="views" id="views"><button type="button" data-v="kr" aria-pressed="true">국내</button><button type="button" data-v="world" aria-pressed="false">전체 · 해외</button></div>
-  <input id="q" type="search" placeholder="작품명, 지역 검색" autocomplete="off">
-  <div class="chips" id="chips"></div>
-  <div class="yr" id="yr">
-   <div class="yh"><span>연도 <b id="ylab"></b></span><button type="button" id="yreset" hidden>전체 연도</button></div>
-   <div class="hist" id="hist" aria-hidden="true"></div>
-   <div class="rng"><input type="range" id="y0" aria-label="시작 연도"><input type="range" id="y1" aria-label="끝 연도"></div>
+  <div class="grab" id="grab">
+   <div class="toggle" aria-hidden="true"></div>
+   <button type="button" id="theme" aria-label="화면 모드 바꾸기"></button>
+   <h1><img id="logo" src="logo.png" alt="SIAPLAN" width="134" height="34"><span>Works Map</span></h1>
+   <div class="sub">시아플랜건축사사무소 설계 작품</div>
+  </div>
+  <div class="srow"><input id="q" type="search" placeholder="작품명, 지역 검색" autocomplete="off"><button type="button" id="fbtn" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>필터<b id="fcount" hidden></b></button></div>
+  <div class="filters" id="filters">
+   <div class="views" id="views"><button type="button" data-v="kr" aria-pressed="true">국내</button><button type="button" data-v="world" aria-pressed="false">전체 · 해외</button></div>
+   <div class="chips" id="chips"></div>
+   <div class="yr" id="yr">
+    <div class="yh"><span>연도 <b id="ylab"></b></span><button type="button" id="yreset" hidden>전체 연도</button></div>
+    <div class="hist" id="hist" aria-hidden="true"></div>
+    <div class="rng"><input type="range" id="y0" aria-label="시작 연도"><input type="range" id="y1" aria-label="끝 연도"></div>
+   </div>
   </div>
  </header>
- <div class="count"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치</span></div>
+ <div class="count" id="countbar"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치</span></div>
  <ul id="list"></ul>
 </aside>
+<button type="button" id="showList" aria-label="목록 열기"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button>
 <article id="card" aria-live="polite"></article>
 <div id="lb" role="dialog" aria-label="사진 크게 보기"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -206,6 +234,7 @@ const USES = ['전체','초고층·복합','문화','주거·마스터플랜','�
 const TONE = {'초고층·복합':'#2b2b2b','문화':'#6b5b4b','주거·마스터플랜':'#4f5d55','교육·연구':'#4a5568','업무·산업':'#5a5a5a'};
 let all = [];
 const SHEET = matchMedia('(max-width:760px) and (min-height:521px), (max-width:560px)');
+const LAND = matchMedia('(max-height:520px) and (min-width:561px)');
 const startZoom = () => SHEET.matches ? 5.8 : innerHeight < 521 ? 5.9 : 6.6;
 let use = '전체', q = '', sel = null;
 const YMIN = 1985, YMAX = new Date().getFullYear(); let ya = YMIN, yb = YMAX;
@@ -220,6 +249,7 @@ const shown = () => all.filter(w => (use==='전체' || w.use===use) && (yfull() 
   (!q || [w.name,w.addr,w.program,w.year].join(' ').toLowerCase().includes(q)));
 
 function renderList(){
+  if (typeof updFilterCount==='function') updFilterCount();
   const s = shown();
   count.textContent = `${s.length}개 작품` + (!yfull() ? ' · 연도 정보 없는 작품 제외' : '');
   list.innerHTML = s.map(w => `<li class="item${sel===w.id?' on':''}" tabindex="0" data-id="${esc(w.id)}">
@@ -243,12 +273,12 @@ function open(id, fly){
    ${w.approx?'<div class="note">대략적 위치예요. 동·지구 단위로 찍혀 있어요.</div>':''}
    ${!w.has?'<div class="note">지도 위치 정보가 없는 작품입니다.</div>':''}</div>`;
   card.classList.add('show');
-  if (SHEET.matches) side.classList.add('min');
+  if (SHEET.matches) setSheet('peek'); if (LAND.matches) setPanel(false);
   document.getElementById('x').onclick = close;
   wire(card, ph.length);
   card.querySelectorAll('#cg img').forEach((im,i) => im.onclick = () => lightbox(ph, i));
   map.setFilter('sel', ['==', ['get','id'], id]);
-  if (fly && w.has) map.flyTo({center:[w.lng,w.lat], zoom:Math.max(map.getZoom(),15), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:160} : {right:card.offsetWidth+30}, essential:true});
+  if (fly && w.has) map.flyTo({center:[w.lng,w.lat], zoom:Math.max(map.getZoom(),15), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10} : {right:card.offsetWidth+30}, essential:true});
   renderList();
   list.querySelector('.on')?.scrollIntoView({block:'nearest'});
 }
@@ -273,10 +303,10 @@ function lightbox(ph, i){
   requestAnimationFrame(() => { g.scrollLeft = i * g.clientWidth; g.focus(); });
   document.getElementById('lbx').onclick = () => lb.classList.remove('show');
 }
-function close(){ sel=null; card.classList.remove('show'); side.classList.remove('min'); map.setFilter('sel',['==',['get','id'],'']); renderList(); }
+function close(){ sel=null; card.classList.remove('show'); map.setFilter('sel',['==',['get','id'],'']); renderList(); }
 
 // ---- 지도 ----
-const map = new maplibregl.Map({container:'map', style:mkStyle(), center:[127.6,36.3], zoom:startZoom(), attributionControl:{compact:true, customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}, localIdeographFontFamily:"Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"});
+const map = new maplibregl.Map({container:'map', style:mkStyle(), center:[127.6,36.3], zoom:startZoom(), attributionControl:{compact:true, customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}, localIdeographFontFamily:"'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"});
 map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'bottom-right');
 
 map.on('load', () => {
@@ -299,7 +329,7 @@ chips.addEventListener('click', e => { const b = e.target.closest('button'); if 
 document.getElementById('q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); renderList(); });
 list.addEventListener('click', e => { const li = e.target.closest('.item'); if (li) open(li.dataset.id, true); });
 list.addEventListener('keydown', e => { if (e.key==='Enter') { const li = e.target.closest('.item'); if (li) open(li.dataset.id, true); } });
-document.getElementById('tg').addEventListener('click', () => side.classList.toggle('min'));
+
 addEventListener('keydown', e => { if (e.key==='Escape') { if (lb.classList.contains('show')) lb.classList.remove('show'); else close(); } });
 const y0 = document.getElementById('y0'), y1 = document.getElementById('y1'), hist = document.getElementById('hist'), ylab = document.getElementById('ylab'), yreset = document.getElementById('yreset');
 for (const el of [y0,y1]) { el.min = YMIN; el.max = YMAX; el.step = 1; }
@@ -336,7 +366,63 @@ function applyTheme(first){
 themeBtn.addEventListener('click', () => { pref = {auto:'light', light:'dark', dark:'auto'}[pref]; try { localStorage.setItem('theme', pref); } catch(e) {} applyTheme(); });
 mq.addEventListener('change', () => { if (pref==='auto') applyTheme(); });
 applyTheme(true);
-SHEET.addEventListener('change', () => { side.classList.toggle('min', SHEET.matches && card.classList.contains('show')); });
+// ---- 모바일: 바텀시트 / 측면 패널 ----
+const grab = document.getElementById('grab'), fbtn = document.getElementById('fbtn'), fcount = document.getElementById('fcount'), showList = document.getElementById('showList');
+let sheet = 'half';
+function snaps(){ const H = innerHeight, head = side.querySelector('header'); const sr = side.querySelector('.srow'); const peek = head.offsetTop + sr.offsetTop + sr.offsetHeight + 10 + document.getElementById('countbar').offsetHeight; return {peek, half: Math.round(H*.48), full: H - 64}; }
+function setSheet(st){
+  if (!SHEET.matches) { side.style.height=''; return; }
+  sheet = st; if (st==='peek') { side.classList.remove('fopen'); fbtn.setAttribute('aria-expanded','false'); }
+  side.style.height = snaps()[st] + 'px'; side.dataset.st = st;
+}
+function setPanel(show){ side.classList.toggle('hid', LAND.matches && !show); }
+// 세로: 손잡이 영역을 끌어서 높이 조절, 짧게 누르면 단계 전환
+let d = null;
+grab.addEventListener('pointerdown', e => {
+  if (!SHEET.matches || e.target.closest('#theme')) return;
+  d = {y:e.clientY, h:side.offsetHeight, t:Date.now(), moved:false}; side.classList.add('drag'); grab.setPointerCapture(e.pointerId);
+});
+grab.addEventListener('pointermove', e => {
+  if (!d) return; const dy = e.clientY - d.y; if (Math.abs(dy) > 4) d.moved = true;
+  const s2 = snaps(); side.style.height = Math.max(s2.peek-20, Math.min(s2.full, d.h - dy)) + 'px';
+});
+function endDrag(e){
+  if (!d) return; side.classList.remove('drag');
+  const dy = e.clientY - d.y, v = dy / Math.max(1, Date.now()-d.t), h = side.offsetHeight, s2 = snaps(), order = ['peek','half','full'];
+  let st;
+  if (!d.moved) st = sheet==='peek' ? 'half' : sheet==='half' ? 'full' : 'half';
+  else if (Math.abs(v) > .5) { const i = order.indexOf(sheet); st = order[Math.max(0, Math.min(2, i + (v<0?1:-1)))]; }
+  else st = order.reduce((a,b) => Math.abs(s2[b]-h) < Math.abs(s2[a]-h) ? b : a);
+  d = null; setSheet(st);
+}
+grab.addEventListener('pointerup', endDrag); grab.addEventListener('pointercancel', endDrag);
+// 목록을 맨 위에서 아래로 당기면 시트가 내려감
+let ls = null;
+list.addEventListener('touchstart', e => { ls = SHEET.matches && list.scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive:true});
+list.addEventListener('touchmove', e => { if (ls!==null && e.touches[0].clientY - ls > 70) { ls = null; setSheet(sheet==='full' ? 'half' : 'peek'); } }, {passive:true});
+// 가로: 패널을 왼쪽으로 밀면 숨김
+let hs = null;
+side.addEventListener('pointerdown', e => { if (LAND.matches && e.pointerType!=='mouse' && !e.target.closest('.chips,.rng,input')) hs = {x:e.clientX, y:e.clientY}; });
+side.addEventListener('pointermove', e => { if (!hs) return; const dx = e.clientX-hs.x, dy = e.clientY-hs.y; if (dx < -50 && Math.abs(dx) > Math.abs(dy)*1.5) { hs = null; setPanel(false); } });
+side.addEventListener('pointerup', () => hs = null); side.addEventListener('pointercancel', () => hs = null);
+showList.addEventListener('click', () => { setPanel(true); });
+// 필터 접기/펼치기
+fbtn.addEventListener('click', () => {
+  const o = !side.classList.contains('fopen'); side.classList.toggle('fopen', o); fbtn.setAttribute('aria-expanded', o);
+  if (o && SHEET.matches && sheet==='peek') setSheet('half');
+});
+function updFilterCount(){ const n = (use!=='전체') + !yfull(); fcount.textContent = n; fcount.hidden = !n; }
+// 지도 빈 곳을 누르면 카드·목록 숨김
+map.on('click', e => {
+  if (!(SHEET.matches || LAND.matches)) return;
+  if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl']}).length) return;
+  if (card.classList.contains('show')) close();
+  if (SHEET.matches) setSheet('peek'); else setPanel(false);
+});
+map.on('dragstart', () => { if (SHEET.matches && sheet!=='peek') setSheet('peek'); });
+for (const m of [SHEET, LAND]) m.addEventListener('change', () => { setPanel(true); setSheet(SHEET.matches ? (card.classList.contains('show') ? 'peek' : 'half') : 'half'); });
+addEventListener('resize', () => { if (SHEET.matches && !d) setSheet(sheet); });
+setSheet('half');
 const views = document.getElementById('views');
 function setView(v){
   views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===v));
