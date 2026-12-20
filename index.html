@@ -15,8 +15,14 @@
 html,body{margin:0;height:100%}
 body{font:400 15px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--soft);overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
-#map{position:fixed;inset:0 0 0 var(--w)}
-aside{position:fixed;top:0;left:0;bottom:0;width:var(--w);background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3}
+#map{position:fixed;inset:0}
+aside{position:fixed;top:0;left:0;bottom:0;width:var(--w);background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:3;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+aside.hid{transform:translateX(-100%)}
+#ptab{position:fixed;z-index:3;left:var(--w);top:50%;transition:left .3s cubic-bezier(.2,.8,.2,1),color .2s;margin-top:-28px;width:24px;height:56px;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:4px 0 10px rgba(0,0,0,.06)}
+#ptab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+aside.hid + #ptab{left:0}
+aside.hid + #ptab svg{transform:rotate(180deg)}
+#ptab:hover{color:var(--acc)}
 header{padding:22px 22px 14px}
 h1{font-size:22px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}
 h1{display:flex;align-items:flex-end;gap:10px}h1 img{display:block;height:34px;width:auto}
@@ -120,7 +126,7 @@ header{position:relative}
  :root{--w:0px}
  #map{inset:0}
  aside{top:auto;width:100%;height:50%;border-right:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);transition:height .28s cubic-bezier(.2,.8,.2,1)}
- aside.drag{transition:none}
+ aside.drag{transition:none} #ptab{display:none} aside.hid{transform:none}
  header{padding:6px 16px 10px}
  .grab{touch-action:none;cursor:grab;padding-top:2px}
  .toggle{display:block;margin:0 auto 8px;width:40px;height:5px;border-radius:3px;background:var(--line)}
@@ -144,7 +150,7 @@ header{position:relative}
  #map{inset:0}
  aside{overflow-y:auto;padding-left:env(safe-area-inset-left);width:calc(var(--w) + env(safe-area-inset-left));box-shadow:4px 0 20px rgba(0,0,0,.12);transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
  aside.hid{transform:translateX(-105%)}
- aside.hid ~ #showList{display:flex}
+ #ptab{width:28px;height:60px;margin-top:-30px;left:calc(var(--w) + env(safe-area-inset-left))} aside.hid + #ptab{left:0}
  #list{flex:none;overflow:visible}
  header{padding:10px 12px 8px}
  .sub{display:none} h1 img{height:20px} h1 span{font-size:12px}
@@ -171,6 +177,12 @@ h1 span,.sub,#card dt,#card .meta,.item small,.count,.yh span,#card .note{font-w
 #card p{line-height:1.7}
 .hq{display:flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 6px;border-radius:999px;background:var(--acc);color:#fff;font:600 12px 'Pretendard Variable',Pretendard,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;border:2px solid #fff;white-space:nowrap}
 .hq svg{width:18px;height:18px;fill:#fff}
+.hq{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+.hq.on{opacity:1;visibility:visible;transition:opacity .35s ease}
+.hqctl button{display:grid!important;place-items:center}
+.hqctl svg{width:17px;height:17px;fill:var(--acc)}
+.hqctl.on button{background:var(--acc)}.hqctl.on svg{fill:#fff}
+@media (max-width:760px) and (min-height:521px), (max-width:560px){.hqctl{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));margin:0!important}}
 .hqpop .maplibregl-popup-content{padding:12px 14px;font-weight:400;min-width:220px}
 .hqpop b{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
 .hqpop p{margin:0;font-size:12px;line-height:1.6;color:var(--mute)}
@@ -204,9 +216,10 @@ img.fi{opacity:0;transition:opacity .35s ease}img.fi.ld{opacity:1}
    </div>
   </div>
  </header>
- <div class="count" id="countbar"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치 <i class="h"></i>본사</span></div>
+ <div class="count" id="countbar"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치</span></div>
  <ul id="list"></ul>
 </aside>
+<button type="button" id="ptab" aria-label="목록 숨기기" title="목록 숨기기/보기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button type="button" id="showList" aria-label="목록 열기"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button>
 <article id="card" aria-live="polite"></article>
 <div id="lb" role="dialog" aria-label="사진 크게 보기"></div>
@@ -313,7 +326,7 @@ function open(id, fly){
   wire(card, ph.length); markLoaded(card);
   card.querySelectorAll('#cg img').forEach((im,i) => im.onclick = () => { if (!im.parentNode.dataset.dragged) lightbox(ph, i); });
   map.setFilter('sel', ['==', ['get','id'], id]);
-  if (fly && w.has) map.flyTo({center:[w.lng,w.lat], zoom:Math.max(map.getZoom(),15), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10} : {right:card.offsetWidth+30}, speed:1.1, curve:1.6});
+  if (fly && w.has) map.flyTo({center:[w.lng,w.lat], zoom:Math.max(map.getZoom(),15), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10, left:0, right:0} : {...basePad(), right:card.offsetWidth+30}, speed:1.1, curve:1.6});
   markSel();
   list.querySelector('.on')?.scrollIntoView({block:'nearest', behavior:'smooth'});
   // 다음 사진 미리 받아두기
@@ -393,8 +406,23 @@ const HQ = {lng:127.050687, lat:37.488128};
 const hqEl = document.createElement('button');
 hqEl.type = 'button'; hqEl.className = 'hq'; hqEl.setAttribute('aria-label','시아플랜 본사');
 hqEl.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 21V8l7-5 7 5v13h-5v-6h-4v6z"/></svg>SIAPLAN 본사';
-const hqPop = new maplibregl.Popup({offset:22, className:'hqpop', maxWidth:'280px'}).setHTML('<b>시아플랜건축사사무소 본사</b><p>서울시 강남구 언주로30길 13<br>대림아크로타워 16층<br>T 02-570-1004 · <a href="https://map.kakao.com/link/map/시아플랜건축사사무소,37.488128,127.050687" target="_blank" rel="noopener">카카오맵</a></p>');
+const hqPop = new maplibregl.Popup({offset:22, focusAfterOpen:false, className:'hqpop', maxWidth:'280px'}).setHTML('<b>시아플랜건축사사무소 본사</b><p>서울시 강남구 언주로30길 13<br>대림아크로타워 16층<br>T 02-570-1004 · <a href="https://map.kakao.com/link/map/시아플랜건축사사무소,37.488128,127.050687" target="_blank" rel="noopener">카카오맵</a></p>');
 new maplibregl.Marker({element:hqEl, anchor:'center'}).setLngLat([HQ.lng,HQ.lat]).setPopup(hqPop).addTo(map);
+// 평소엔 숨기고, 지도 오른쪽 작은 본사 버튼을 누르면 나타나며 본사로 확대
+const hqCtl = document.createElement('div');
+hqCtl.className = 'maplibregl-ctrl maplibregl-ctrl-group hqctl';
+hqCtl.innerHTML = '<button type="button" title="시아플랜 본사 위치" aria-label="시아플랜 본사 위치"><svg viewBox="0 0 24 24"><path d="M5 21V8l7-5 7 5v13h-5v-6h-4v6z"/></svg></button>';
+map.addControl({onAdd:()=>hqCtl, onRemove:()=>hqCtl.remove()}, 'bottom-right');
+function hqShow(on){ hqEl.classList.toggle('on',on); hqCtl.classList.toggle('on',on); if(!on && hqPop.isOpen()) hqPop.remove(); }
+hqCtl.querySelector('button').addEventListener('click', () => {
+  if (hqEl.classList.contains('on')) { hqShow(false); return; }
+  if (card.classList.contains('show')) close();
+  if (SHEET.matches) setSheet('peek'); else if (LAND.matches) setPanel(false);
+  hqShow(true);
+  map.flyTo({center:[HQ.lng,HQ.lat], zoom:16, padding: SHEET.matches ? {top:0,left:0,right:0,bottom:side.offsetHeight} : basePad(), speed:1.1, curve:1.6, essential:true});
+  map.once('moveend', () => { if (hqEl.classList.contains('on') && !hqPop.isOpen()) hqPop.setLngLat([HQ.lng,HQ.lat]).addTo(map); });
+});
+hqPop.on('close', () => { setTimeout(()=>{ if(!hqPop.isOpen()) hqShow(false); }, 0); });
 
 map.on('load', () => {
   const pop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:10});
@@ -464,7 +492,13 @@ function setSheet(st){
   sheet = st; if (st==='peek') { side.classList.remove('fopen'); fbtn.setAttribute('aria-expanded','false'); }
   side.style.height = snaps()[st] + 'px'; side.dataset.st = st;
 }
-function setPanel(show){ side.classList.toggle('hid', LAND.matches && !show); }
+function panelOn(){ return !SHEET.matches && !side.classList.contains('hid'); }
+function basePad(){ return {left: (!SHEET.matches && !LAND.matches && panelOn()) ? side.offsetWidth : 0, top:0, bottom:0, right: (!SHEET.matches && card.classList.contains('show')) ? card.offsetWidth+30 : 0}; }
+function setPanel(show){
+  side.classList.toggle('hid', !SHEET.matches && !show);
+  const t = document.getElementById('ptab'); if (t) t.setAttribute('aria-label', show ? '목록 숨기기' : '목록 보기');
+  if (!SHEET.matches) map.easeTo({padding:basePad(), duration:300, easing:t => 1-Math.pow(1-t,3)});
+}
 // 세로: 손잡이 영역을 끌어서 높이 조절, 짧게 누르면 단계 전환
 let d = null;
 grab.addEventListener('pointerdown', e => {
@@ -495,6 +529,8 @@ side.addEventListener('pointerdown', e => { if (LAND.matches && e.pointerType!==
 side.addEventListener('pointermove', e => { if (!hs) return; const dx = e.clientX-hs.x, dy = e.clientY-hs.y; if (dx < -50 && Math.abs(dx) > Math.abs(dy)*1.5) { hs = null; setPanel(false); } });
 side.addEventListener('pointerup', () => hs = null); side.addEventListener('pointercancel', () => hs = null);
 showList.addEventListener('click', () => { setPanel(true); });
+document.getElementById('ptab').addEventListener('click', e => { e.stopPropagation(); setPanel(side.classList.contains('hid')); });
+if (!SHEET.matches) map.setPadding(basePad());
 // 필터 접기/펼치기
 fbtn.addEventListener('click', () => {
   const o = !side.classList.contains('fopen'); side.classList.toggle('fopen', o); fbtn.setAttribute('aria-expanded', o);
@@ -506,7 +542,7 @@ map.on('click', e => {
   if (!(SHEET.matches || LAND.matches)) return;
   if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl']}).length) return;
   if (card.classList.contains('show')) close();
-  if (SHEET.matches) setSheet('peek'); else setPanel(false);
+  if (SHEET.matches) setSheet('peek'); else if (LAND.matches) setPanel(false);
 });
 map.on('dragstart', () => { if (SHEET.matches && sheet!=='peek') setSheet('peek'); });
 for (const m of [SHEET, LAND]) m.addEventListener('change', () => { setPanel(true); setSheet(SHEET.matches ? (card.classList.contains('show') ? 'peek' : 'half') : 'half'); });
@@ -516,7 +552,7 @@ const views = document.getElementById('views');
 function setView(v){
   views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===v));
   if (v==='world') map.fitBounds([[-85,-65],[180,60]], {padding:40, duration:1100});
-  else map.flyTo({center:[127.6,36.3], zoom: startZoom(), duration:1100});
+  else map.flyTo({center:[127.6,36.3], zoom: startZoom(), padding: SHEET.matches ? {top:0,left:0,right:0,bottom:0} : basePad(), duration:1100});
 }
 views.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
 count.textContent = '작품 불러오는 중…';
