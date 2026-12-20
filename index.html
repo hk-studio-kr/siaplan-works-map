@@ -193,6 +193,41 @@ img.fi{opacity:0;transition:opacity .35s ease}img.fi.ld{opacity:1}
 #list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .item{transition:background .15s}
 @media(prefers-reduced-motion:reduce){aside,#card,#lb,img.fi,#lb .zw img,.item{transition:none!important}}
+
+/* ---- 건축상 수상작 레이어 ---- */
+.awctl button{display:grid!important;place-items:center}
+.awctl svg{width:17px;height:17px;fill:none;stroke:var(--aw);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.awctl.on button{background:var(--aw)!important}.awctl.on svg{stroke:#fff}
+:root{--aw:#c08a1e}:root[data-mode=dark]{--aw:#e0ad45}
+#awp{position:fixed;z-index:2;right:calc(52px + env(safe-area-inset-right));bottom:30px;width:286px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:14px 14px 12px;font-size:13px;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s,transform .25s,visibility 0s linear .25s}
+#awp.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s}
+#awp h3{margin:0 0 2px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+#awp h3 i{width:10px;height:10px;border-radius:50%;background:var(--bg);border:2.5px solid var(--aw);flex:none}
+#awp h3 small{margin-left:auto;font-weight:300;color:var(--mute);font-size:12px}
+#awp .awx{border:0;background:none;color:var(--mute);font-size:18px;line-height:1;padding:0 0 0 6px;cursor:pointer}
+#awp .awc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#awp .awc button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:500;cursor:pointer}
+#awp .awc button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#awp .awy{display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:300}
+#awp select{font:inherit;font-size:12px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+#awp .awn{margin:10px 0 0;font-size:11px;line-height:1.5;color:var(--mute);font-weight:300}
+.awpop .maplibregl-popup-content{padding:13px 15px 12px;font-weight:400;width:290px;max-width:calc(100vw - 24px);box-shadow:0 6px 24px rgba(0,0,0,.18);border-radius:8px}
+.awpop b{display:block;font-size:15px;font-weight:700;line-height:1.35;margin:0 18px 6px 0}
+.awpop .bd{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.awpop .bd span{font-size:11px;font-weight:500;padding:2px 7px;border-radius:4px;background:var(--soft);border:1px solid var(--line)}
+.awpop .bd span.g{border-color:var(--aw);color:var(--aw)}
+.awpop .ours{display:inline-block;font-size:11px;font-weight:600;color:#fff;background:var(--acc);border-radius:4px;padding:2px 7px;margin-bottom:8px}
+.awpop dl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:3px 10px;margin:0 0 8px;font-size:12px;line-height:1.5}
+.awpop dt{color:var(--mute);font-weight:300}.awpop dd{margin:0}
+.awpop p{margin:0 0 9px;font-size:12px;line-height:1.6;color:var(--mute);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.awpop .lk{display:flex;gap:6px;flex-wrap:wrap}
+.awpop .lk a{font-size:12px;font-weight:500;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 10px;text-decoration:none}
+.awpop .lk a:hover{border-color:var(--ink)}
+.awpop .maplibregl-popup-close-button{font-size:18px;right:6px;top:4px;color:var(--mute)}
+@media (max-width:760px) and (min-height:521px), (max-width:560px){
+ .awctl{position:fixed;top:calc(60px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));margin:0!important}
+ #awp{top:calc(60px + env(safe-area-inset-top));bottom:auto;right:calc(58px + env(safe-area-inset-right));width:min(286px,calc(100vw - 80px))}
+}
 </style>
 </head>
 <body>
@@ -238,7 +273,7 @@ const z = (a,b)=>['interpolate',['exponential',1.5],['zoom'],...a.flatMap((v,i)=
 const mkStyle = () => ({
  version:8,
  glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
- sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'}, works:{type:'geojson', data:geo(shown()), cluster:true, clusterRadius:38, clusterMaxZoom:13}},
+ sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'}, works:{type:'geojson', data:geo(shown()), cluster:true, clusterRadius:38, clusterMaxZoom:13}, aw:{type:'geojson', data:awGeo(), cluster:true, clusterRadius:34, clusterMaxZoom:12}},
  layers:[
   {id:'bg',type:'background',paint:{'background-color':C.land}},
   {id:'park',type:'fill',source:'om','source-layer':'park',paint:{'fill-color':C.park}},
@@ -255,10 +290,20 @@ const mkStyle = () => ({
   {id:'road-name',type:'symbol',source:'om','source-layer':'transportation_name',minzoom:14,layout:{'symbol-placement':'line','text-field':NAME,'text-font':FONT,'text-size':11},paint:{'text-color':C.label,'text-halo-color':C.road,'text-halo-width':1.5}},
   {id:'place-small',type:'symbol',source:'om','source-layer':'place',minzoom:11,filter:['in',['get','class'],['literal',['suburb','quarter','neighbourhood','village']]],layout:{'text-field':NAME,'text-font':FONT,'text-size':z([11,16],[11,14])},paint:{'text-color':C.label,'text-halo-color':C.halo,'text-halo-width':1.5}},
   {id:'place-city',type:'symbol',source:'om','source-layer':'place',filter:['in',['get','class'],['literal',['city','town']]],layout:{'text-field':NAME,'text-font':FONTB,'text-size':z([5,12],[11,18])},paint:{'text-color':C.labelStrong,'text-halo-color':C.halo,'text-halo-width':1.5}},
+  ...awLayers(),
   ...worksLayers()
  ]
 });
 
+function awLayers(){
+  const v = {visibility: awOn ? 'visible' : 'none'}, AWC = document.documentElement.dataset.mode==='dark' ? '#e0ad45' : '#c08a1e';
+  return [
+   {id:'aw-cl', type:'circle', source:'aw', filter:['has','point_count'], layout:v, paint:{'circle-color':AWC,'circle-radius':['step',['get','point_count'],12,10,16,30,21],'circle-stroke-color':C.ptLine,'circle-stroke-width':2,'circle-opacity':.92}},
+   {id:'aw-cl-n', type:'symbol', source:'aw', filter:['has','point_count'], layout:{...v,'text-field':['get','point_count_abbreviated'],'text-font':FONTB,'text-size':11}, paint:{'text-color':'#fff'}},
+   {id:'aw-pt', type:'circle', source:'aw', filter:['!',['has','point_count']], layout:v, paint:{'circle-color':C.land,'circle-radius':z([9,16],[4,7.5]),'circle-stroke-color':AWC,'circle-stroke-width':['case',['==',['get','ap'],1],1.5,2.6],'circle-stroke-opacity':['case',['==',['get','ap'],1],.7,1]}},
+   {id:'aw-label', type:'symbol', source:'aw', minzoom:15, filter:['!',['has','point_count']], layout:{...v,'text-field':['get','name'],'text-font':FONT,'text-size':11,'text-offset':[0,1.1],'text-anchor':'top','text-max-width':10}, paint:{'text-color':AWC,'text-halo-color':C.txtHalo,'text-halo-width':1.6}}
+  ];
+}
 function worksLayers(){
   return [
    {id:'cl', type:'circle', source:'works', filter:['has','point_count'], paint:{'circle-color':C.pt,'circle-radius':['step',['get','point_count'],14,10,18,30,24],'circle-stroke-color':C.ptLine,'circle-stroke-width':2}},
@@ -274,6 +319,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const USES = ['전체','초고층·복합','문화','주거·마스터플랜','교육·연구','업무·산업'];
 const TONE = {'초고층·복합':'#2b2b2b','문화':'#6b5b4b','주거·마스터플랜':'#4f5d55','교육·연구':'#4a5568','업무·산업':'#5a5a5a'};
 let all = [];
+// ---- 건축상 수상작 (awards.json, 사진 없이 정보·원문 링크만) ----
+let AW = [], awOn = false, awSel = new Set(['S','A','PA']), awY0 = 2017, awY1 = 2026;
+const AWN = {S:'서울시 건축상', A:'한국건축문화대상', PA:'대한민국 공공건축상'};
+const awShown = () => AW.filter(r => r.awards.some(w => awSel.has(w.a) && w.y>=awY0 && w.y<=awY1));
+const awGeo = () => ({type:'FeatureCollection', features: awShown().map(r => ({type:'Feature', geometry:{type:'Point', coordinates:[r.lng,r.lat]}, properties:{id:r.id, name:r.name, ap:r.prec==='approx'?1:0}}))});
 const SHEET = matchMedia('(max-width:760px) and (min-height:521px), (max-width:560px)');
 const LAND = matchMedia('(max-height:520px) and (min-width:561px)');
 const startZoom = () => SHEET.matches ? 5.8 : innerHeight < 521 ? 5.9 : 6.6;
@@ -422,6 +472,66 @@ hqCtl.querySelector('button').addEventListener('click', () => {
   map.flyTo({center:[HQ.lng,HQ.lat], zoom:16, padding: SHEET.matches ? {top:0,left:0,right:0,bottom:side.offsetHeight} : basePad(), speed:1.1, curve:1.6, essential:true});
   map.once('moveend', () => { if (hqEl.classList.contains('on') && !hqPop.isOpen()) hqPop.setLngLat([HQ.lng,HQ.lat]).addTo(map); });
 });
+
+// ---- 건축상 수상작 레이어 ----
+const awCtl = document.createElement('div');
+awCtl.className = 'maplibregl-ctrl maplibregl-ctrl-group awctl';
+awCtl.innerHTML = '<button type="button" title="건축상 수상작 보기" aria-label="건축상 수상작 보기" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.6 5 2.6-1.5-7.5"/></svg></button>';
+map.addControl({onAdd:()=>awCtl, onRemove:()=>awCtl.remove()}, 'bottom-right');
+const awp = document.createElement('div'); awp.id = 'awp'; awp.setAttribute('role','region'); awp.setAttribute('aria-label','건축상 수상작 필터');
+const YRS = []; for (let y=2017; y<=2026; y++) YRS.push(y);
+const yopt = v => YRS.map(y => `<option${y===v?' selected':''}>${y}</option>`).join('');
+awp.innerHTML = `<h3><i></i>건축상 수상작<small id="awcount"></small><button type="button" class="awx" aria-label="수상작 끄기">×</button></h3>
+ <div class="awc" id="awc">${Object.entries(AWN).map(([k,n]) => `<button type="button" data-a="${k}" aria-pressed="true">${n}</button>`).join('')}</div>
+ <div class="awy">수상 연도 <select id="awy0" aria-label="시작 연도">${yopt(awY0)}</select> – <select id="awy1" aria-label="끝 연도">${yopt(awY1)}</select></div>
+ <p class="awn">다른 사무소 작품을 사례조사용으로 보여줘요. 흐린 테두리는 동네 단위 대략 위치예요. 사진은 저작권 때문에 싣지 않고 원문으로 연결해요. 2022년 이후는 발표 기사 기준이라 일부 빠졌을 수 있어요.</p>`;
+document.body.appendChild(awp);
+const awcount = awp.querySelector('#awcount');
+function awRefresh(){
+  awcount.textContent = AW.length ? `${awShown().length}곳` : '불러오는 중';
+  try { map.getSource('aw')?.setData(awGeo()); } catch {}
+}
+function awVis(){ for (const L of ['aw-cl','aw-cl-n','aw-pt','aw-label']) { try { map.setLayoutProperty(L, 'visibility', awOn?'visible':'none'); } catch {} } }
+let awLoaded = null;
+function awToggle(on){
+  awOn = on; awCtl.classList.toggle('on', on); awp.classList.toggle('on', on);
+  awCtl.querySelector('button').setAttribute('aria-pressed', on);
+  if (!on) awPop.remove();
+  if (on && !awLoaded) awLoaded = fetch('awards.json').then(r => r.json()).then(d => { AW = d.items; awRefresh(); }).catch(() => { awcount.textContent = '불러오지 못했어요'; });
+  awVis(); awRefresh();
+}
+awCtl.querySelector('button').addEventListener('click', () => awToggle(!awOn));
+awp.querySelector('.awx').addEventListener('click', () => awToggle(false));
+awp.querySelector('#awc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.a; if (awSel.has(k)) { if (awSel.size>1) awSel.delete(k); } else awSel.add(k);
+  awp.querySelectorAll('#awc button').forEach(x => x.setAttribute('aria-pressed', awSel.has(x.dataset.a))); awRefresh(); });
+const awy0 = awp.querySelector('#awy0'), awy1 = awp.querySelector('#awy1');
+for (const el of [awy0, awy1]) el.addEventListener('change', e => {
+  let a = +awy0.value, b = +awy1.value; if (a > b) { if (e.target===awy0) b = a; else a = b; }
+  awy0.value = awY0 = a; awy1.value = awY1 = b; awRefresh(); });
+const awPop = new maplibregl.Popup({offset:12, focusAfterOpen:false, className:'awpop', maxWidth:'310px'});
+function awHtml(r){
+  const bd = r.awards.map(w => `<span class="${/대상/.test(w.g)?'g':''}">${w.y} ${esc(AWN[w.a])}${w.g?' · '+esc(w.g):''}</span>`).join('');
+  const row = (k,v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+  const km = `https://map.kakao.com/link/map/${encodeURIComponent(r.name)},${r.lat},${r.lng}`;
+  return `<b>${esc(r.name)}</b>${r.ours?'<span class="ours">시아플랜 설계</span>':''}<div class="bd">${bd}</div>
+   <dl>${row('설계',r.arch)}${row('위치',r.addr + (r.prec==='approx'?' (대략)':''))}${row('용도',r.use)}${row('연면적',r.gfa)}</dl>
+   ${r.desc?`<p>${esc(r.desc)}</p>`:''}
+   <div class="lk"><a href="${esc(r.link)}" target="_blank" rel="noopener">원문·사진 보기</a><a href="${km}" target="_blank" rel="noopener">카카오맵</a></div>`;
+}
+map.on('load', () => {
+  map.on('click', 'aw-pt', e => {
+    if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl']}).length) return;
+    const id = e.features[0].properties.id, r = AW.find(x => x.id===id); if (!r) return;
+    awPop.setLngLat([r.lng,r.lat]).setHTML(awHtml(r)).addTo(map);
+  });
+  map.on('click', 'aw-cl', async e => {
+    if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl']}).length) return;
+    const f = e.features[0], zm = await map.getSource('aw').getClusterExpansionZoom(f.properties.cluster_id);
+    map.easeTo({center:f.geometry.coordinates, zoom:zm, duration:550, easing:t => 1-Math.pow(1-t,3)});
+  });
+  for (const L of ['aw-pt','aw-cl']) { map.on('mouseenter', L, () => map.getCanvas().style.cursor='pointer'); map.on('mouseleave', L, () => map.getCanvas().style.cursor=''); }
+});
 hqPop.on('close', () => { setTimeout(()=>{ if(!hqPop.isOpen()) hqShow(false); }, 0); });
 
 map.on('load', () => {
@@ -540,7 +650,7 @@ function updFilterCount(){ const n = (use!=='전체') + !yfull(); fcount.textCon
 // 지도 빈 곳을 누르면 카드·목록 숨김
 map.on('click', e => {
   if (!(SHEET.matches || LAND.matches)) return;
-  if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl']}).length) return;
+  if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl', ...(awOn?['aw-pt','aw-cl']:[])]}).length) return;
   if (card.classList.contains('show')) close();
   if (SHEET.matches) setSheet('peek'); else if (LAND.matches) setPanel(false);
 });
