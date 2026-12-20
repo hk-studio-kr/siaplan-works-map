@@ -45,7 +45,8 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
 .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}
 .chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chips button:focus-visible,.item:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.count{padding:8px 22px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.count{padding:8px 22px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:5px}.lg .d{width:9px;height:9px;border-radius:50%;background:#111;display:inline-block}.lg .d.o{background:#fff;border:2px solid #111;margin-left:6px}
 #list{flex:1;overflow-y:auto;margin:0;padding:0;list-style:none}
 .item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
 .item:hover,.item.on{background:var(--soft)}
@@ -95,7 +96,7 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
   <input id="q" type="search" placeholder="작품명, 지역 검색" autocomplete="off">
   <div class="chips" id="chips"></div>
  </header>
- <div class="count" id="count"></div>
+ <div class="count"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치</span></div>
  <ul id="list"></ul>
 </aside>
 <article id="card" aria-live="polite"></article>
@@ -154,7 +155,7 @@ function renderList(){
     <small>${w.status?`<span class="tag">${esc(w.status)}</span>`:''}${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</small></div></li>`).join('');
   try { map.getSource('works')?.setData(geo(s)); } catch {}
 }
-const geo = s => ({type:'FeatureCollection', features: s.filter(w=>w.has).map(w => ({type:'Feature', id: all.indexOf(w), properties:{id:w.id, name:w.name}, geometry:{type:'Point', coordinates:[w.lng,w.lat]}}))});
+const geo = s => ({type:'FeatureCollection', features: s.filter(w=>w.has).map(w => ({type:'Feature', id: all.indexOf(w), properties:{id:w.id, name:w.name, ap:w.approx?1:0}, geometry:{type:'Point', coordinates:[w.lng,w.lat]}}))});
 
 function open(id, fly){
   const w = all.find(x => x.id === id); if (!w) return;
@@ -166,7 +167,7 @@ function open(id, fly){
    <div class="body"><h2>${esc(w.name)}</h2><div class="meta">${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</div><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
    ${w.desc?`<p>${esc(w.desc)}</p>`:''}
    <div class="links">${kakao?`<a href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵에서 보기</a>`:''}${w.src&&/^https?:/.test(w.src)?`<a href="${esc(w.src)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''}</div>
-   ${w.approx?'<div class="note">위치는 동·지구 단위 추정 좌표입니다.</div>':''}
+   ${w.approx?'<div class="note">대략적 위치예요. 동·지구 단위로 찍혀 있어요.</div>':''}
    ${!w.has?'<div class="note">지도 위치 정보가 없는 작품입니다.</div>':''}</div>`;
   card.classList.add('show');
   document.getElementById('x').onclick = close;
@@ -208,7 +209,7 @@ map.on('load', () => {
   map.addSource('works', {type:'geojson', data:geo(shown()), cluster:true, clusterRadius:38, clusterMaxZoom:13});
   map.addLayer({id:'cl', type:'circle', source:'works', filter:['has','point_count'], paint:{'circle-color':'#111','circle-radius':['step',['get','point_count'],14,10,18,30,24],'circle-stroke-color':'#fff','circle-stroke-width':2}});
   map.addLayer({id:'cl-n', type:'symbol', source:'works', filter:['has','point_count'], layout:{'text-field':['get','point_count_abbreviated'],'text-font':FONTB,'text-size':12}, paint:{'text-color':'#fff'}});
-  map.addLayer({id:'pt', type:'circle', source:'works', filter:['!',['has','point_count']], paint:{'circle-color':'#111','circle-radius':z([9,16],[4,8]),'circle-stroke-color':'#fff','circle-stroke-width':1.5}});
+  map.addLayer({id:'pt', type:'circle', source:'works', filter:['!',['has','point_count']], paint:{'circle-color':['case',['==',['get','ap'],1],'#fff','#111'],'circle-radius':z([9,16],[4,8]),'circle-stroke-color':['case',['==',['get','ap'],1],'#111','#fff'],'circle-stroke-width':['case',['==',['get','ap'],1],2,1.5]}});
   map.addLayer({id:'sel', type:'circle', source:'works', filter:['==',['get','id'],''], paint:{'circle-color':'#ff4b1f','circle-radius':z([9,16],[7,12]),'circle-stroke-color':'#fff','circle-stroke-width':3}});
   map.addLayer({id:'pt-label', type:'symbol', source:'works', minzoom:14, filter:['!',['has','point_count']], layout:{'text-field':['get','name'],'text-font':FONTB,'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-max-width':10}, paint:{'text-color':'#111','text-halo-color':'#fff','text-halo-width':1.6}});
 
