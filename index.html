@@ -228,6 +228,17 @@ img.fi{opacity:0;transition:opacity .35s ease}img.fi.ld{opacity:1}
  .awctl{position:fixed;top:calc(60px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));margin:0!important}
  #awp{top:calc(60px + env(safe-area-inset-top));bottom:auto;right:calc(58px + env(safe-area-inset-right));width:min(286px,calc(100vw - 80px))}
 }
+#card .awg{position:relative}
+#card .awg{background:#111}
+#card .awg img{width:100%;height:100%;object-fit:contain}
+#card .awg.none{height:96px;display:grid;place-items:center;background:var(--soft);color:var(--mute);text-align:center;font-size:13px;line-height:1.6}
+#card .awg.none small{font-size:12px;font-weight:300}
+#card .ghead .cr{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);font-size:10.5px;font-weight:400;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:4px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .awbd{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 14px}
+#card .awbd span{font-size:12px;font-weight:500;padding:3px 8px;border-radius:4px;background:var(--soft);border:1px solid var(--line)}
+#card .awbd span.g{border-color:var(--aw);color:var(--aw)}
+#card .meta b.ours{color:var(--acc);font-weight:600}
+#card p.awd{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -301,6 +312,7 @@ function awLayers(){
    {id:'aw-cl', type:'circle', source:'aw', filter:['has','point_count'], layout:v, paint:{'circle-color':AWC,'circle-radius':['step',['get','point_count'],12,10,16,30,21],'circle-stroke-color':C.ptLine,'circle-stroke-width':2,'circle-opacity':.92}},
    {id:'aw-cl-n', type:'symbol', source:'aw', filter:['has','point_count'], layout:{...v,'text-field':['get','point_count_abbreviated'],'text-font':FONTB,'text-size':11}, paint:{'text-color':'#fff'}},
    {id:'aw-pt', type:'circle', source:'aw', filter:['!',['has','point_count']], layout:v, paint:{'circle-color':C.land,'circle-radius':z([9,16],[4,7.5]),'circle-stroke-color':AWC,'circle-stroke-width':['case',['==',['get','ap'],1],1.5,2.6],'circle-stroke-opacity':['case',['==',['get','ap'],1],.7,1]}},
+   {id:'aw-sel', type:'circle', source:'aw', filter:['==',['get','id'],awSelId||-1], layout:v, paint:{'circle-color':AWC,'circle-radius':z([9,16],[7,12]),'circle-stroke-color':C.ptLine,'circle-stroke-width':3}},
    {id:'aw-label', type:'symbol', source:'aw', minzoom:15, filter:['!',['has','point_count']], layout:{...v,'text-field':['get','name'],'text-font':FONT,'text-size':11,'text-offset':[0,1.1],'text-anchor':'top','text-max-width':10}, paint:{'text-color':AWC,'text-halo-color':C.txtHalo,'text-halo-width':1.6}}
   ];
 }
@@ -320,7 +332,7 @@ const USES = ['전체','초고층·복합','문화','주거·마스터플랜','�
 const TONE = {'초고층·복합':'#2b2b2b','문화':'#6b5b4b','주거·마스터플랜':'#4f5d55','교육·연구':'#4a5568','업무·산업':'#5a5a5a'};
 let all = [];
 // ---- 건축상 수상작 (awards.json, 사진 없이 정보·원문 링크만) ----
-let AW = [], awOn = false, awSel = new Set(['S','A','PA']), awY0 = 2017, awY1 = 2026;
+let AW = [], awSelId = null, awOn = false, awSel = new Set(['S','A','PA']), awY0 = 2017, awY1 = 2026;
 const AWN = {S:'서울시 건축상', A:'한국건축문화대상', PA:'대한민국 공공건축상'};
 const awShown = () => AW.filter(r => r.awards.some(w => awSel.has(w.a) && w.y>=awY0 && w.y<=awY1));
 const awGeo = () => ({type:'FeatureCollection', features: awShown().map(r => ({type:'Feature', geometry:{type:'Point', coordinates:[r.lng,r.lat]}, properties:{id:r.id, name:r.name, ap:r.prec==='approx'?1:0}}))});
@@ -360,7 +372,7 @@ const geo = s => ({type:'FeatureCollection', features: s.filter(w=>w.has).map(w 
 
 function open(id, fly){
   const w = all.find(x => x.id === id); if (!w) return;
-  sel = id;
+  sel = id; awSelId = null; try { map.setFilter('aw-sel',['==',['get','id'],-1]); } catch {}
   const rows = [['용도',w.program||w.use],['위치',w.addr],['연도',w.year],['대지면적',w.site],['연면적',w.gfa],['규모',w.floors],['구조',w.struct],['발주처',w.client],['수상',w.award],['진행',w.status]].filter(r=>r[1]);
   const kakao = w.has ? `https://map.kakao.com/link/map/${encodeURIComponent(w.name)},${w.lat},${w.lng}` : '';
   const ph = w.photos || [];
@@ -445,7 +457,7 @@ function zoomable(g){
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
   lb.querySelectorAll('.pv,.nx').forEach(b => b.addEventListener('click', reset, true));
 }
-function close(){ sel=null; card.classList.remove('show'); map.setFilter('sel',['==',['get','id'],'']); markSel(); }
+function close(){ sel=null; awSelId=null; card.classList.remove('show'); map.setFilter('sel',['==',['get','id'],'']); try { map.setFilter('aw-sel',['==',['get','id'],-1]); } catch {} markSel(); }
 
 // ---- 지도 ----
 const map = new maplibregl.Map({container:'map', style:mkStyle(), center:[127.6,36.3], zoom:startZoom(), attributionControl:{compact:true, customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}, fadeDuration:200, dragRotate:false, pitchWithRotate:false, localIdeographFontFamily:"'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"});
@@ -484,19 +496,19 @@ const yopt = v => YRS.map(y => `<option${y===v?' selected':''}>${y}</option>`).j
 awp.innerHTML = `<h3><i></i>건축상 수상작<small id="awcount"></small><button type="button" class="awx" aria-label="수상작 끄기">×</button></h3>
  <div class="awc" id="awc">${Object.entries(AWN).map(([k,n]) => `<button type="button" data-a="${k}" aria-pressed="true">${n}</button>`).join('')}</div>
  <div class="awy">수상 연도 <select id="awy0" aria-label="시작 연도">${yopt(awY0)}</select> – <select id="awy1" aria-label="끝 연도">${yopt(awY1)}</select></div>
- <p class="awn">다른 사무소 작품을 사례조사용으로 보여줘요. 흐린 테두리는 동네 단위 대략 위치예요. 사진은 저작권 때문에 싣지 않고 원문으로 연결해요. 2022년 이후는 발표 기사 기준이라 일부 빠졌을 수 있어요.</p>`;
+ <p class="awn">다른 사무소 작품을 사례조사용으로 보여줘요. 흐린 테두리는 동네 단위 대략 위치예요. 사진은 출처를 밝히면 쓸 수 있는 것만 싣고, 나머지는 원문으로 연결해요. 2022년 이후는 발표 기사 기준이라 일부 빠졌을 수 있어요.</p>`;
 document.body.appendChild(awp);
 const awcount = awp.querySelector('#awcount');
 function awRefresh(){
   awcount.textContent = AW.length ? `${awShown().length}곳` : '불러오는 중';
   try { map.getSource('aw')?.setData(awGeo()); } catch {}
 }
-function awVis(){ for (const L of ['aw-cl','aw-cl-n','aw-pt','aw-label']) { try { map.setLayoutProperty(L, 'visibility', awOn?'visible':'none'); } catch {} } }
+function awVis(){ for (const L of ['aw-cl','aw-cl-n','aw-pt','aw-sel','aw-label']) { try { map.setLayoutProperty(L, 'visibility', awOn?'visible':'none'); } catch {} } }
 let awLoaded = null;
 function awToggle(on){
   awOn = on; awCtl.classList.toggle('on', on); awp.classList.toggle('on', on);
   awCtl.querySelector('button').setAttribute('aria-pressed', on);
-  if (!on) awPop.remove();
+  if (!on && awSelId) close();
   if (on && !awLoaded) awLoaded = fetch('awards.json').then(r => r.json()).then(d => { AW = d.items; awRefresh(); }).catch(() => { awcount.textContent = '불러오지 못했어요'; });
   awVis(); awRefresh();
 }
@@ -509,21 +521,32 @@ const awy0 = awp.querySelector('#awy0'), awy1 = awp.querySelector('#awy1');
 for (const el of [awy0, awy1]) el.addEventListener('change', e => {
   let a = +awy0.value, b = +awy1.value; if (a > b) { if (e.target===awy0) b = a; else a = b; }
   awy0.value = awY0 = a; awy1.value = awY1 = b; awRefresh(); });
-const awPop = new maplibregl.Popup({offset:12, focusAfterOpen:false, className:'awpop', maxWidth:'310px'});
-function awHtml(r){
+function awOpen(r){
+  sel = null; markSel(); map.setFilter('sel',['==',['get','id'],'']);
+  awSelId = r.id; try { map.setFilter('aw-sel',['==',['get','id'],r.id]); } catch {}
   const bd = r.awards.map(w => `<span class="${/대상/.test(w.g)?'g':''}">${w.y} ${esc(AWN[w.a])}${w.g?' · '+esc(w.g):''}</span>`).join('');
-  const row = (k,v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+  const rows = [['설계',r.arch],['위치',r.addr],['용도',r.use],['연면적',r.gfa]].filter(x=>x[1]);
   const km = `https://map.kakao.com/link/map/${encodeURIComponent(r.name)},${r.lat},${r.lng}`;
-  return `<b>${esc(r.name)}</b>${r.ours?'<span class="ours">시아플랜 설계</span>':''}<div class="bd">${bd}</div>
-   <dl>${row('설계',r.arch)}${row('위치',r.addr + (r.prec==='approx'?' (대략)':''))}${row('용도',r.use)}${row('연면적',r.gfa)}</dl>
-   ${r.desc?`<p>${esc(r.desc)}</p>`:''}
-   <div class="lk"><a href="${esc(r.link)}" target="_blank" rel="noopener">원문·사진 보기</a><a href="${km}" target="_blank" rel="noopener">카카오맵</a></div>`;
+  const img = `https://search.naver.com/search.naver?where=image&query=${encodeURIComponent(r.name+' 건축')}`;
+  const ph = r.photo;
+  card.innerHTML = `<div class="ghead">${ph ? `<div class="gal awg"><img class="fi" src="${esc(ph.thumb)}" alt="" draggable="false" decoding="async"></div><a class="cr" href="${esc(ph.page)}" target="_blank" rel="noopener">${esc(ph.credit)}</a>` : `<div class="gal awg none"><span>자유롭게 쓸 수 있는 사진이 없어요<br><small>아래 원문 링크에서 사진을 볼 수 있어요</small></span></div>`}<button class="x" id="x" aria-label="닫기">×</button></div>
+   <div class="body"><h2>${esc(r.name)}</h2><div class="meta">건축상 수상작${r.ours?' · <b class="ours">시아플랜 설계</b>':''}</div>
+   <div class="awbd">${bd}</div>
+   <dl>${rows.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
+   ${r.desc?`<p class="awd">${esc(r.desc)}…</p>`:''}
+   <div class="links">${(r.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')}<a href="${img}" target="_blank" rel="noopener">사진 검색</a><a href="${km}" target="_blank" rel="noopener">카카오맵</a></div>
+   ${r.prec==='approx'?'<div class="note">대략적 위치예요. 동 단위로 찍혀 있어요.</div>':''}</div>`;
+  card.classList.add('show');
+  if (SHEET.matches) setSheet('peek'); if (LAND.matches) setPanel(false);
+  document.getElementById('x').onclick = close;
+  markLoaded(card);
+  map.flyTo({center:[r.lng,r.lat], zoom:Math.max(map.getZoom(),14), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10, left:0, right:0} : {...basePad(), right:card.offsetWidth+30}, speed:1.1, curve:1.6});
 }
 map.on('load', () => {
-  map.on('click', 'aw-pt', e => {
+  map.on('click', 'aw-sel', e => {}); map.on('click', 'aw-pt', e => {
     if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl']}).length) return;
     const id = e.features[0].properties.id, r = AW.find(x => x.id===id); if (!r) return;
-    awPop.setLngLat([r.lng,r.lat]).setHTML(awHtml(r)).addTo(map);
+    awOpen(r);
   });
   map.on('click', 'aw-cl', async e => {
     if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl']}).length) return;
@@ -650,7 +673,7 @@ function updFilterCount(){ const n = (use!=='전체') + !yfull(); fcount.textCon
 // 지도 빈 곳을 누르면 카드·목록 숨김
 map.on('click', e => {
   if (!(SHEET.matches || LAND.matches)) return;
-  if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl', ...(awOn?['aw-pt','aw-cl']:[])]}).length) return;
+  if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl', ...(awOn?['aw-pt','aw-cl','aw-sel']:[])]}).length) return;
   if (card.classList.contains('show')) close();
   if (SHEET.matches) setSheet('peek'); else if (LAND.matches) setPanel(false);
 });
