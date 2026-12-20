@@ -239,6 +239,12 @@ img.fi{opacity:0;transition:opacity .35s ease}img.fi.ld{opacity:1}
 #card .awbd span.g{border-color:var(--aw);color:var(--aw)}
 #card .meta b.ours{color:var(--acc);font-weight:600}
 #card p.awd{color:var(--mute)}
+#awpill{position:fixed;z-index:2;right:calc(52px + env(safe-area-inset-right));bottom:30px;display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 12px 'Pretendard Variable',Pretendard,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
+#awpill.on{opacity:1;visibility:visible;transition:opacity .2s}
+#awpill i{width:9px;height:9px;border-radius:50%;border:2.5px solid var(--aw)}
+#awpill svg{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round}
+#awpill:hover{border-color:var(--aw)}
+@media (max-width:760px) and (min-height:521px), (max-width:560px){#awpill{top:calc(64px + env(safe-area-inset-top));bottom:auto;right:calc(58px + env(safe-area-inset-right))}}
 </style>
 </head>
 <body>
@@ -493,27 +499,36 @@ map.addControl({onAdd:()=>awCtl, onRemove:()=>awCtl.remove()}, 'bottom-right');
 const awp = document.createElement('div'); awp.id = 'awp'; awp.setAttribute('role','region'); awp.setAttribute('aria-label','건축상 수상작 필터');
 const YRS = []; for (let y=2017; y<=2026; y++) YRS.push(y);
 const yopt = v => YRS.map(y => `<option${y===v?' selected':''}>${y}</option>`).join('');
-awp.innerHTML = `<h3><i></i>건축상 수상작<small id="awcount"></small><button type="button" class="awx" aria-label="수상작 끄기">×</button></h3>
+awp.innerHTML = `<h3><i></i>건축상 수상작<small id="awcount"></small><button type="button" class="awx" aria-label="필터 창 접기" title="창만 접기 (수상작은 계속 보여요)">×</button></h3>
  <div class="awc" id="awc">${Object.entries(AWN).map(([k,n]) => `<button type="button" data-a="${k}" aria-pressed="true">${n}</button>`).join('')}</div>
  <div class="awy">수상 연도 <select id="awy0" aria-label="시작 연도">${yopt(awY0)}</select> – <select id="awy1" aria-label="끝 연도">${yopt(awY1)}</select></div>
  <p class="awn">다른 사무소 작품을 사례조사용으로 보여줘요. 흐린 테두리는 동네 단위 대략 위치예요. 사진은 출처를 밝히면 쓸 수 있는 것만 싣고, 나머지는 원문으로 연결해요. 2022년 이후는 발표 기사 기준이라 일부 빠졌을 수 있어요.</p>`;
 document.body.appendChild(awp);
+const awPill = document.createElement('button'); awPill.type = 'button'; awPill.id = 'awpill'; awPill.title = '수상작 필터 열기';
+awPill.innerHTML = '<i></i><span id="awpc">수상작</span><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+document.body.appendChild(awPill);
+let awPanelOn = false;
+function awPanel(on){ awPanelOn = on && awOn; awp.classList.toggle('on', awPanelOn); awPill.classList.toggle('on', awOn && !awPanelOn); }
+function awSave(){ try { localStorage.setItem('aw', JSON.stringify({on:awOn, sel:[...awSel], y0:awY0, y1:awY1})); } catch {} }
 const awcount = awp.querySelector('#awcount');
 function awRefresh(){
   awcount.textContent = AW.length ? `${awShown().length}곳` : '불러오는 중';
+  awPill.querySelector('#awpc').textContent = AW.length ? `수상작 ${awShown().length}곳` : '수상작';
+  awSave();
   try { map.getSource('aw')?.setData(awGeo()); } catch {}
 }
 function awVis(){ for (const L of ['aw-cl','aw-cl-n','aw-pt','aw-sel','aw-label']) { try { map.setLayoutProperty(L, 'visibility', awOn?'visible':'none'); } catch {} } }
 let awLoaded = null;
-function awToggle(on){
-  awOn = on; awCtl.classList.toggle('on', on); awp.classList.toggle('on', on);
+function awToggle(on, openPanel = on){
+  awOn = on; awCtl.classList.toggle('on', on); awPanel(openPanel);
   awCtl.querySelector('button').setAttribute('aria-pressed', on);
   if (!on && awSelId) close();
   if (on && !awLoaded) awLoaded = fetch('awards.json').then(r => r.json()).then(d => { AW = d.items; awRefresh(); }).catch(() => { awcount.textContent = '불러오지 못했어요'; });
   awVis(); awRefresh();
 }
-awCtl.querySelector('button').addEventListener('click', () => awToggle(!awOn));
-awp.querySelector('.awx').addEventListener('click', () => awToggle(false));
+awCtl.querySelector('button').addEventListener('click', () => { awToggle(!awOn); awSave(); });
+awp.querySelector('.awx').addEventListener('click', () => awPanel(false));
+awPill.addEventListener('click', () => awPanel(true));
 awp.querySelector('#awc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   const k = b.dataset.a; if (awSel.has(k)) { if (awSel.size>1) awSel.delete(k); } else awSel.add(k);
   awp.querySelectorAll('#awc button').forEach(x => x.setAttribute('aria-pressed', awSel.has(x.dataset.a))); awRefresh(); });
@@ -521,6 +536,11 @@ const awy0 = awp.querySelector('#awy0'), awy1 = awp.querySelector('#awy1');
 for (const el of [awy0, awy1]) el.addEventListener('change', e => {
   let a = +awy0.value, b = +awy1.value; if (a > b) { if (e.target===awy0) b = a; else a = b; }
   awy0.value = awY0 = a; awy1.value = awY1 = b; awRefresh(); });
+try { const st = JSON.parse(localStorage.getItem('aw') || 'null');
+  if (st) { if (Array.isArray(st.sel) && st.sel.length) awSel = new Set(st.sel.filter(k => AWN[k]));
+    if (YRS.includes(st.y0)) awY0 = st.y0; if (YRS.includes(st.y1)) awY1 = st.y1;
+    awy0.value = awY0; awy1.value = awY1; awp.querySelectorAll('#awc button').forEach(x => x.setAttribute('aria-pressed', awSel.has(x.dataset.a)));
+    if (st.on) map.once('load', () => awToggle(true, false)); } } catch {}
 function awOpen(r){
   sel = null; markSel(); map.setFilter('sel',['==',['get','id'],'']);
   awSelId = r.id; try { map.setFilter('aw-sel',['==',['get','id'],r.id]); } catch {}
