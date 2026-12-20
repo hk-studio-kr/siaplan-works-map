@@ -39,8 +39,13 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
 #card .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
 #card .x{z-index:2}
 #card p{white-space:pre-line}
-#lb{position:fixed;inset:0;background:rgba(10,10,10,.96);z-index:10;display:none}
-#lb.show{display:block}
+#lb{position:fixed;inset:0;background:rgba(10,10,10,.96);z-index:10;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+#lb.show{opacity:1;visibility:visible;transition:opacity .25s ease}
+#lb .gal{touch-action:pan-x}
+#lb.zoomed .gal{overflow:hidden;touch-action:none;cursor:grab}
+#lb .zw{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;overflow:hidden;display:grid;place-items:center}
+#lb .zw img{flex:none;width:100%;height:100%;transform-origin:50% 50%;will-change:transform;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .35s}
+#lb .zw img.nt{transition:opacity .35s}
 #lb .gal{height:100%;background:none}
 #lb .gal img{object-fit:contain;cursor:default}
 #lb .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px;cursor:pointer;z-index:2}
@@ -81,8 +86,8 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
 .item b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-right:4px;color:var(--mute)}
-#card{position:fixed;right:20px;top:20px;width:360px;max-height:calc(100% - 40px);overflow-y:auto;background:var(--card);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.18);z-index:4;display:none}
-#card.show{display:block}
+#card{position:fixed;right:20px;top:20px;width:360px;max-height:calc(100% - 40px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.18);z-index:4;opacity:0;visibility:hidden;transform:translateY(10px) scale(.985);transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s;pointer-events:none}
+#card.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)}
 #card .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
 #card .body{padding:18px}
 #card dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 12px;margin:0 0 14px;font-size:14px}
@@ -169,7 +174,11 @@ h1 span,.sub,#card dt,#card .meta,.item small,.count,.yh span,#card .note{font-w
 .hqpop p{margin:0;font-size:12px;line-height:1.6;color:var(--mute)}
 .hqpop a{color:var(--ink)}
 .lg .h{width:10px;height:10px;border-radius:3px;background:var(--acc);display:inline-block;margin-left:6px}
-@media(prefers-reduced-motion:reduce){aside{transition:none!important}}
+img.fi{opacity:0;transition:opacity .35s ease}img.fi.ld{opacity:1}
+.th{overflow:hidden;position:relative}.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.item{transition:background .15s}
+@media(prefers-reduced-motion:reduce){aside,#card,#lb,img.fi,#lb .zw img,.item{transition:none!important}}
 </style>
 </head>
 <body>
@@ -240,6 +249,7 @@ function worksLayers(){
    {id:'cl', type:'circle', source:'works', filter:['has','point_count'], paint:{'circle-color':C.pt,'circle-radius':['step',['get','point_count'],14,10,18,30,24],'circle-stroke-color':C.ptLine,'circle-stroke-width':2}},
    {id:'cl-n', type:'symbol', source:'works', filter:['has','point_count'], layout:{'text-field':['get','point_count_abbreviated'],'text-font':FONTB,'text-size':12}, paint:{'text-color':C.clText}},
    {id:'pt', type:'circle', source:'works', filter:['!',['has','point_count']], paint:{'circle-color':['case',['==',['get','ap'],1],C.ap,C.pt],'circle-radius':z([9,16],[4,8]),'circle-stroke-color':['case',['==',['get','ap'],1],C.apLine,C.ptLine],'circle-stroke-width':['case',['==',['get','ap'],1],2,1.5]}},
+   {id:'hov', type:'circle', source:'works', filter:['==',['get','id'],''], paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':z([9,16],[9,14]),'circle-stroke-color':'#ff4b1f','circle-stroke-width':2}},
    {id:'sel', type:'circle', source:'works', filter:['==',['get','id'],sel||''], paint:{'circle-color':'#ff4b1f','circle-radius':z([9,16],[7,12]),'circle-stroke-color':C.ptLine,'circle-stroke-width':3}},
    {id:'pt-label', type:'symbol', source:'works', minzoom:14, filter:['!',['has','point_count']], layout:{'text-field':['get','name'],'text-font':FONTB,'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-max-width':10}, paint:{'text-color':C.txt,'text-halo-color':C.txtHalo,'text-halo-width':1.6}}
   ];
@@ -264,14 +274,21 @@ chips.innerHTML = USES.map(u => `<button type="button" data-u="${esc(u)}" aria-p
 const shown = () => all.filter(w => (use==='전체' || w.use===use) && (yfull() || (w.yr && w.yr>=ya && w.yr<=yb)) &&
   (!q || [w.name,w.addr,w.program,w.year].join(' ').toLowerCase().includes(q)));
 
+const sz = (u, k) => String(u).replace(/^img\//, `img/${k}/`);
+const markLoaded = root => root.querySelectorAll('img.fi').forEach(i => { if (i.complete && i.naturalWidth) i.classList.add('ld'); });
+document.addEventListener('load', e => { if (e.target.tagName==='IMG' && e.target.classList.contains('fi')) e.target.classList.add('ld'); }, true);
+document.addEventListener('error', e => { if (e.target.tagName==='IMG') e.target.classList.add('ld'); }, true);
+let rq = 0; const renderSoon = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(renderList); };
+function markSel(){ list.querySelectorAll('.item.on').forEach(x => x.classList.remove('on')); if (sel) list.querySelector(`.item[data-id="${CSS.escape(sel)}"]`)?.classList.add('on'); }
 function renderList(){
   if (typeof updFilterCount==='function') updFilterCount();
   const s = shown();
   count.textContent = `${s.length}개 작품` + (!yfull() ? ' · 연도 정보 없는 작품 제외' : '');
   list.innerHTML = s.map(w => `<li class="item${sel===w.id?' on':''}" tabindex="0" data-id="${esc(w.id)}">
-    <div class="th" style="background-color:${TONE[w.use]||'#444'}${w.thumb?`;background-image:url('${esc(w.thumb)}')`:''}">${w.thumb?'':esc((w.name||'?').trim()[0])}</div>
+    <div class="th" style="background-color:${TONE[w.use]||'#444'}">${(w.thumb||w.photos?.[0]) ? `<img class="fi" src="${esc(sz(w.thumb||w.photos[0],'t'))}" alt="" loading="lazy" decoding="async" width="64" height="64">` : esc((w.name||'?').trim()[0])}</div>
     <div><b>${esc(w.name)}</b><small>${esc(w.addr || (w.overseas?'해외':''))}</small>
     <small>${w.status?`<span class="tag">${esc(w.status)}</span>`:''}${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</small></div></li>`).join('');
+  markLoaded(list);
   try { map.getSource('works')?.setData(geo(s)); } catch {}
 }
 const geo = s => ({type:'FeatureCollection', features: s.filter(w=>w.has).map(w => ({type:'Feature', id: all.indexOf(w), properties:{id:w.id, name:w.name, ap:w.approx?1:0}, geometry:{type:'Point', coordinates:[w.lng,w.lat]}}))});
@@ -282,7 +299,7 @@ function open(id, fly){
   const rows = [['용도',w.program||w.use],['위치',w.addr],['연도',w.year],['대지면적',w.site],['연면적',w.gfa],['규모',w.floors],['구조',w.struct],['발주처',w.client],['수상',w.award],['진행',w.status]].filter(r=>r[1]);
   const kakao = w.has ? `https://map.kakao.com/link/map/${encodeURIComponent(w.name)},${w.lat},${w.lng}` : '';
   const ph = w.photos || [];
-  card.innerHTML = `<div class="ghead">${ph.length ? gal(ph,'cg') : `<div class="gal" style="background:${TONE[w.use]||'#222'}"></div>`}<button class="x" id="x" aria-label="닫기">×</button></div>
+  card.innerHTML = `<div class="ghead">${ph.length ? gal(ph,'cg','m') : `<div class="gal" style="background:${TONE[w.use]||'#222'}"></div>`}<button class="x" id="x" aria-label="닫기">×</button></div>
    <div class="body"><h2>${esc(w.name)}</h2><div class="meta">${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</div><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
    ${w.desc?`<p>${esc(w.desc)}</p>`:''}
    <div class="links">${kakao?`<a href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵에서 보기</a>`:''}${w.src&&/^https?:/.test(w.src)?`<a href="${esc(w.src)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''}</div>
@@ -291,15 +308,20 @@ function open(id, fly){
   card.classList.add('show');
   if (SHEET.matches) setSheet('peek'); if (LAND.matches) setPanel(false);
   document.getElementById('x').onclick = close;
-  wire(card, ph.length);
+  wire(card, ph.length); markLoaded(card);
   card.querySelectorAll('#cg img').forEach((im,i) => im.onclick = () => { if (!im.parentNode.dataset.dragged) lightbox(ph, i); });
   map.setFilter('sel', ['==', ['get','id'], id]);
-  if (fly && w.has) map.flyTo({center:[w.lng,w.lat], zoom:Math.max(map.getZoom(),15), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10} : {right:card.offsetWidth+30}, essential:true});
-  renderList();
-  list.querySelector('.on')?.scrollIntoView({block:'nearest'});
+  if (fly && w.has) map.flyTo({center:[w.lng,w.lat], zoom:Math.max(map.getZoom(),15), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10} : {right:card.offsetWidth+30}, speed:1.1, curve:1.6});
+  markSel();
+  list.querySelector('.on')?.scrollIntoView({block:'nearest', behavior:'smooth'});
+  // 다음 사진 미리 받아두기
+  ph.slice(0,3).forEach(u => { const im = new Image(); im.src = u; });
 }
-function gal(ph, id){
-  return `<div class="gal" id="${id}" tabindex="0">${ph.map((u,i)=>`<img src="${esc(u)}" alt="" draggable="false" loading="${i?'lazy':'eager'}" decoding="async">`).join('')}</div>`+
+const lb = document.getElementById('lb');
+function gal(ph, id, k){
+  const src = u => k ? sz(u,k) : u;
+  const im = (u,i) => `<img class="fi" src="${esc(src(u))}" alt="" draggable="false" loading="${i?'lazy':'eager'}" decoding="async">`;
+  return `<div class="gal" id="${id}" tabindex="0">${ph.map((u,i)=> id==='lg' ? `<div class="zw">${im(u,i)}</div>` : im(u,i)).join('')}</div>`+
     (ph.length>1?`<div class="gnav"><button type="button" class="pv" aria-label="이전 사진">‹</button><span class="pn">1 / ${ph.length}</span><button type="button" class="nx" aria-label="다음 사진">›</button></div>`:'');
 }
 function wire(root, n){
@@ -311,26 +333,59 @@ function wire(root, n){
   g.onkeydown = e => { if (e.key==='ArrowLeft') { e.preventDefault(); go(-1); } if (e.key==='ArrowRight') { e.preventDefault(); go(1); } };
   // 마우스로 끌어서 넘기기 (터치는 기본 스와이프)
   let m = null;
-  g.onpointerdown = e => { if (e.pointerType!=='mouse' || e.button!==0) return; m = {x:e.clientX, l:g.scrollLeft, i:cur()}; g.dataset.dragged=''; };
+  g.onpointerdown = e => { if (e.pointerType!=='mouse' || e.button!==0 || lb.classList.contains('zoomed') && root===lb) return; m = {x:e.clientX, l:g.scrollLeft, i:cur()}; g.dataset.dragged=''; };
   g.onpointermove = e => { if (!m) return; const dx = e.clientX - m.x; if (Math.abs(dx) > 5) { g.classList.add('grabbing'); g.dataset.dragged='1'; g.setPointerCapture(e.pointerId); } g.scrollLeft = m.l - dx; };
   const up = e => { if (!m) return; const dx = e.clientX - m.x, i = m.i; m = null; g.classList.remove('grabbing');
     const t = Math.abs(dx) > g.clientWidth*.12 ? i + (dx<0?1:-1) : i; g.scrollTo({left: Math.max(0, Math.min(n-1, t)) * g.clientWidth, behavior:'smooth'}); };
   g.onpointerup = up; g.onpointercancel = up;
   return go;
 }
-const lb = document.getElementById('lb');
 function lightbox(ph, i){
   lb.innerHTML = gal(ph,'lg') + '<button class="x" id="lbx" aria-label="닫기">×</button>';
-  lb.classList.add('show');
-  const g = lb.querySelector('.gal'); wire(lb, ph.length);
+  lb.classList.add('show'); lb.classList.remove('zoomed');
+  const g = lb.querySelector('.gal'); wire(lb, ph.length); markLoaded(lb);
   requestAnimationFrame(() => { g.scrollLeft = i * g.clientWidth; g.focus(); });
-  document.getElementById('lbx').onclick = () => lb.classList.remove('show');
+  document.getElementById('lbx').onclick = closeLb;
+  zoomable(g);
 }
-function close(){ sel=null; card.classList.remove('show'); map.setFilter('sel',['==',['get','id'],'']); renderList(); }
+function closeLb(){ lb.classList.remove('show','zoomed'); }
+// ---- 크게 보기: 휠·핀치·더블탭 확대, 확대 중 끌어서 이동 ----
+function zoomable(g){
+  let s = 1, tx = 0, ty = 0, img = null, pts = new Map(), pinch = null, pan = null, lastTap = 0, lastType = '';
+  const curImg = () => g.children[Math.round(g.scrollLeft / g.clientWidth)]?.querySelector('img');
+  const clamp = () => { const r = img.parentNode.getBoundingClientRect(), mx = (s-1)*r.width/2, my = (s-1)*r.height/2; tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty)); };
+  const apply = (anim) => { img.classList.toggle('nt', !anim); img.style.transform = s===1 ? '' : `translate(${tx}px,${ty}px) scale(${s})`; lb.classList.toggle('zoomed', s>1.01); };
+  const zoomAt = (ns, cx, cy, anim) => {
+    img = img || curImg(); if (!img) return;
+    const r = img.parentNode.getBoundingClientRect(), px = cx - (r.left + r.width/2), py = cy - (r.top + r.height/2);
+    ns = Math.max(1, Math.min(5, ns)); tx = px - (px - tx) * ns / s; ty = py - (py - ty) * ns / s; s = ns;
+    if (s <= 1.01) { s = 1; tx = ty = 0; } clamp(); apply(anim);
+  };
+  const reset = () => { if (img) { s = 1; tx = ty = 0; apply(true); } img = null; };
+  g.addEventListener('scroll', () => { if (s===1) img = null; }, {passive:true});
+  g.addEventListener('wheel', e => { e.preventDefault(); img = img || curImg(); zoomAt(s * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0025)), e.clientX, e.clientY, false); }, {passive:false});
+  g.addEventListener('dblclick', e => { if (lastType==='touch') return; img = curImg(); zoomAt(s > 1 ? 1 : 2.5, e.clientX, e.clientY, true); });
+  g.addEventListener('pointerdown', e => {
+    lastType = e.pointerType; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (e.pointerType==='touch' && pts.size===1) { const now = Date.now(); if (now - lastTap < 280) { img = curImg(); zoomAt(s > 1 ? 1 : 2.5, e.clientX, e.clientY, true); lastTap = 0; return; } lastTap = now; }
+    if (pts.size===2) { const [a,b] = [...pts.values()]; img = img || curImg(); pinch = {d:Math.hypot(a.x-b.x, a.y-b.y), s, cx:(a.x+b.x)/2, cy:(a.y+b.y)/2}; pan = null; }
+    else if (s > 1) { pan = {x:e.clientX, y:e.clientY, tx, ty}; g.setPointerCapture(e.pointerId); }
+  });
+  g.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pinch && pts.size===2) { const [a,b] = [...pts.values()]; zoomAt(pinch.s * Math.hypot(a.x-b.x, a.y-b.y) / pinch.d, pinch.cx, pinch.cy, false); }
+    else if (pan) { tx = pan.tx + e.clientX - pan.x; ty = pan.ty + e.clientY - pan.y; clamp(); apply(false); }
+  });
+  const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) pan = null; };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  lb.querySelectorAll('.pv,.nx').forEach(b => b.addEventListener('click', reset, true));
+}
+function close(){ sel=null; card.classList.remove('show'); map.setFilter('sel',['==',['get','id'],'']); markSel(); }
 
 // ---- 지도 ----
-const map = new maplibregl.Map({container:'map', style:mkStyle(), center:[127.6,36.3], zoom:startZoom(), attributionControl:{compact:true, customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}, localIdeographFontFamily:"'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"});
+const map = new maplibregl.Map({container:'map', style:mkStyle(), center:[127.6,36.3], zoom:startZoom(), attributionControl:{compact:true, customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}, fadeDuration:200, dragRotate:false, pitchWithRotate:false, localIdeographFontFamily:"'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"});
 map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'bottom-right');
+map.touchZoomRotate.disableRotation(); map.scrollZoom.setWheelZoomRate(1/320);
 // ---- 시아플랜 본사 (홈페이지 CONTACT 주소, 카카오 주소 검색 좌표) ----
 const HQ = {lng:127.050687, lat:37.488128};
 const hqEl = document.createElement('button');
@@ -348,7 +403,7 @@ map.on('load', () => {
   }
   map.on('click', 'cl', async e => {
     const f = e.features[0], zm = await map.getSource('works').getClusterExpansionZoom(f.properties.cluster_id);
-    map.easeTo({center:f.geometry.coordinates, zoom:zm});
+    map.easeTo({center:f.geometry.coordinates, zoom:zm, duration:550, easing:t => 1-Math.pow(1-t,3)});
   });
   map.on('mouseenter','cl',()=>map.getCanvas().style.cursor='pointer');
   map.on('mouseleave','cl',()=>map.getCanvas().style.cursor='');
@@ -356,11 +411,13 @@ map.on('load', () => {
 
 chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; use = b.dataset.u;
   chips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b)); renderList(); });
-document.getElementById('q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); renderList(); });
+document.getElementById('q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); renderSoon(); });
+list.addEventListener('pointerover', e => { if (e.pointerType!=='mouse') return; const li = e.target.closest('.item'); try { map.setFilter('hov', ['==',['get','id'], li ? li.dataset.id : '']); } catch {} });
+list.addEventListener('pointerleave', () => { try { map.setFilter('hov', ['==',['get','id'],'']); } catch {} });
 list.addEventListener('click', e => { const li = e.target.closest('.item'); if (li) open(li.dataset.id, true); });
 list.addEventListener('keydown', e => { if (e.key==='Enter') { const li = e.target.closest('.item'); if (li) open(li.dataset.id, true); } });
 
-addEventListener('keydown', e => { if (lb.classList.contains('show') && /Arrow(Left|Right)/.test(e.key) && e.target!==lb.querySelector('.gal')) lb.querySelector(e.key==='ArrowLeft'?'.pv':'.nx')?.click(); if (e.key==='Escape') { if (lb.classList.contains('show')) lb.classList.remove('show'); else close(); } });
+addEventListener('keydown', e => { if (lb.classList.contains('show') && /Arrow(Left|Right)/.test(e.key) && e.target!==lb.querySelector('.gal')) lb.querySelector(e.key==='ArrowLeft'?'.pv':'.nx')?.click(); if (e.key==='Escape') { if (lb.classList.contains('show')) closeLb(); else close(); } });
 const y0 = document.getElementById('y0'), y1 = document.getElementById('y1'), hist = document.getElementById('hist'), ylab = document.getElementById('ylab'), yreset = document.getElementById('yreset');
 for (const el of [y0,y1]) { el.min = YMIN; el.max = YMAX; el.step = 1; }
 y0.value = YMIN; y1.value = YMAX;
@@ -375,7 +432,7 @@ function drawYears(){
 function onY(e){
   let a = +y0.value, b = +y1.value;
   if (a > b) { if (e && e.target===y0) a = b; else b = a; }
-  y0.value = ya = a; y1.value = yb = b; drawYears(); renderList();
+  y0.value = ya = a; y1.value = yb = b; drawYears(); renderSoon();
 }
 y0.addEventListener('input', onY); y1.addEventListener('input', onY);
 yreset.addEventListener('click', () => { y0.value = YMIN; y1.value = YMAX; onY(); });
@@ -456,8 +513,8 @@ setSheet('half');
 const views = document.getElementById('views');
 function setView(v){
   views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===v));
-  if (v==='world') map.fitBounds([[-85,-65],[180,60]], {padding:40, duration:800});
-  else map.flyTo({center:[127.6,36.3], zoom: startZoom(), duration:800});
+  if (v==='world') map.fitBounds([[-85,-65],[180,60]], {padding:40, duration:1100});
+  else map.flyTo({center:[127.6,36.3], zoom: startZoom(), duration:1100});
 }
 views.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
 count.textContent = '작품 불러오는 중…';
