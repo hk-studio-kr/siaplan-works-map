@@ -153,6 +153,13 @@ body{letter-spacing:-.01em}
 #card dd,#card p,#q{font-weight:400}
 h1 span,.sub,#card dt,#card .meta,.item small,.count,.yh span,#card .note{font-weight:300}
 #card p{line-height:1.7}
+.hq{display:flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 6px;border-radius:999px;background:var(--acc);color:#fff;font:600 12px 'Pretendard Variable',Pretendard,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;border:2px solid #fff;white-space:nowrap}
+.hq svg{width:18px;height:18px;fill:#fff}
+.hqpop .maplibregl-popup-content{padding:12px 14px;font-weight:400;min-width:220px}
+.hqpop b{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.hqpop p{margin:0;font-size:12px;line-height:1.6;color:var(--mute)}
+.hqpop a{color:var(--ink)}
+.lg .h{width:10px;height:10px;border-radius:3px;background:var(--acc);display:inline-block;margin-left:6px}
 @media(prefers-reduced-motion:reduce){aside{transition:none!important}}
 </style>
 </head>
@@ -177,7 +184,7 @@ h1 span,.sub,#card dt,#card .meta,.item small,.count,.yh span,#card .note{font-w
    </div>
   </div>
  </header>
- <div class="count" id="countbar"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치</span></div>
+ <div class="count" id="countbar"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치 <i class="h"></i>본사</span></div>
  <ul id="list"></ul>
 </aside>
 <button type="button" id="showList" aria-label="목록 열기"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>목록</button>
@@ -308,6 +315,13 @@ function close(){ sel=null; card.classList.remove('show'); map.setFilter('sel',[
 // ---- 지도 ----
 const map = new maplibregl.Map({container:'map', style:mkStyle(), center:[127.6,36.3], zoom:startZoom(), attributionControl:{compact:true, customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}, localIdeographFontFamily:"'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"});
 map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'bottom-right');
+// ---- 시아플랜 본사 (홈페이지 CONTACT 주소, 카카오 주소 검색 좌표) ----
+const HQ = {lng:127.050687, lat:37.488128};
+const hqEl = document.createElement('button');
+hqEl.type = 'button'; hqEl.className = 'hq'; hqEl.setAttribute('aria-label','시아플랜 본사');
+hqEl.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 21V8l7-5 7 5v13h-5v-6h-4v6z"/></svg>SIAPLAN 본사';
+const hqPop = new maplibregl.Popup({offset:22, className:'hqpop', maxWidth:'280px'}).setHTML('<b>시아플랜건축사사무소 본사</b><p>서울시 강남구 언주로30길 13<br>대림아크로타워 16층<br>T 02-570-1004 · <a href="https://map.kakao.com/link/map/시아플랜건축사사무소,37.488128,127.050687" target="_blank" rel="noopener">카카오맵</a></p>');
+new maplibregl.Marker({element:hqEl, anchor:'center'}).setLngLat([HQ.lng,HQ.lat]).setPopup(hqPop).addTo(map);
 
 map.on('load', () => {
   const pop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:10});
