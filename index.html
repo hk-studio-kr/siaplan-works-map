@@ -42,6 +42,21 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
 #q{width:100%;margin-top:16px;height:42px;border:1px solid var(--line);border-radius:999px;padding:0 16px;font-size:16px;background:var(--soft);outline:none}
 #q:focus{border-color:var(--ink);background:#fff}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.yr{margin-top:14px}
+.yh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);min-height:24px}
+.yh b{color:var(--ink);font-weight:600;margin-left:4px}
+.yh button{border:0;background:none;font-size:12px;color:var(--acc);cursor:pointer;padding:4px 0}
+.hist{display:flex;align-items:flex-end;gap:1px;height:28px;margin-top:4px}
+.hist i{flex:1;background:var(--ink);border-radius:1px 1px 0 0;min-height:2px}
+.hist i.off{background:#ddd}
+.rng{position:relative;height:22px}
+.rng input{position:absolute;left:0;right:0;top:0;width:100%;margin:0;height:22px;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.rng input::-webkit-slider-runnable-track{height:2px;background:transparent}
+.rng input::-moz-range-track{height:2px;background:transparent}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--ink);margin-top:-8px;cursor:grab}
+.rng input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+.rng::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line)}
+.rng input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--acc);outline-offset:2px}
 .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}
 .chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chips button:focus-visible,.item:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -76,7 +91,7 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
  header{padding:14px 16px 10px}
  .sub{display:none} h1 img{height:26px} .views{margin-top:10px} #q{margin-top:10px;height:40px}
  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:10px} .chips button{flex:none}
- aside{height:56%}
+ aside{height:60%} .hist{height:18px} .yr{margin-top:8px}
  .toggle{display:block;margin:0 auto 6px;width:44px;height:5px;border-radius:3px;background:#ccc;border:0;cursor:pointer}
  #card{left:10px;right:10px;top:10px;width:auto;max-height:52%}
  .gal{height:170px}
@@ -95,6 +110,11 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
   <div class="views" id="views"><button type="button" data-v="kr" aria-pressed="true">국내</button><button type="button" data-v="world" aria-pressed="false">전체 · 해외</button></div>
   <input id="q" type="search" placeholder="작품명, 지역 검색" autocomplete="off">
   <div class="chips" id="chips"></div>
+  <div class="yr" id="yr">
+   <div class="yh"><span>연도 <b id="ylab"></b></span><button type="button" id="yreset" hidden>전체 연도</button></div>
+   <div class="hist" id="hist" aria-hidden="true"></div>
+   <div class="rng"><input type="range" id="y0" aria-label="시작 연도"><input type="range" id="y1" aria-label="끝 연도"></div>
+  </div>
  </header>
  <div class="count"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치</span></div>
  <ul id="list"></ul>
@@ -138,17 +158,20 @@ const USES = ['전체','초고층·복합','문화','주거·마스터플랜','�
 const TONE = {'초고층·복합':'#2b2b2b','문화':'#6b5b4b','주거·마스터플랜':'#4f5d55','교육·연구':'#4a5568','업무·산업':'#5a5a5a'};
 let all = [];
 let use = '전체', q = '', sel = null;
+const YMIN = 1985, YMAX = new Date().getFullYear(); let ya = YMIN, yb = YMAX;
+const yof = w => { const m = String(w.year||'').match(/(19|20)\d\d/) || String(w.status||'').match(/(19|20)\d\d/); return m ? +m[0] : null; };
+const yfull = () => ya===YMIN && yb===YMAX;
 
 const chips = document.getElementById('chips'), list = document.getElementById('list'),
       count = document.getElementById('count'), card = document.getElementById('card'), side = document.getElementById('side');
 chips.innerHTML = USES.map(u => `<button type="button" data-u="${esc(u)}" aria-pressed="${u===use}">${esc(u)}</button>`).join('');
 
-const shown = () => all.filter(w => (use==='전체' || w.use===use) &&
+const shown = () => all.filter(w => (use==='전체' || w.use===use) && (yfull() || (w.yr && w.yr>=ya && w.yr<=yb)) &&
   (!q || [w.name,w.addr,w.program,w.year].join(' ').toLowerCase().includes(q)));
 
 function renderList(){
   const s = shown();
-  count.textContent = `${s.length}개 작품` + (s.some(w=>!w.has) ? ` · 지도 위치 없음 ${s.filter(w=>!w.has).length}` : '');
+  count.textContent = `${s.length}개 작품` + (!yfull() ? ' · 연도 정보 없는 작품 제외' : '');
   list.innerHTML = s.map(w => `<li class="item${sel===w.id?' on':''}" tabindex="0" data-id="${esc(w.id)}">
     <div class="th" style="background-color:${TONE[w.use]||'#444'}${w.thumb?`;background-image:url('${esc(w.thumb)}')`:''}">${w.thumb?'':esc((w.name||'?').trim()[0])}</div>
     <div><b>${esc(w.name)}</b><small>${esc(w.addr || (w.overseas?'해외':''))}</small>
@@ -234,6 +257,24 @@ list.addEventListener('click', e => { const li = e.target.closest('.item'); if (
 list.addEventListener('keydown', e => { if (e.key==='Enter') { const li = e.target.closest('.item'); if (li) open(li.dataset.id, true); } });
 document.getElementById('tg').addEventListener('click', () => side.classList.toggle('min'));
 addEventListener('keydown', e => { if (e.key==='Escape') { if (lb.classList.contains('show')) lb.classList.remove('show'); else close(); } });
+const y0 = document.getElementById('y0'), y1 = document.getElementById('y1'), hist = document.getElementById('hist'), ylab = document.getElementById('ylab'), yreset = document.getElementById('yreset');
+for (const el of [y0,y1]) { el.min = YMIN; el.max = YMAX; el.step = 1; }
+y0.value = YMIN; y1.value = YMAX;
+function drawYears(){
+  const c = {}; all.forEach(w => { if (w.yr) c[w.yr] = (c[w.yr]||0)+1; });
+  const mx = Math.max(1, ...Object.values(c)); let h = '';
+  for (let y=YMIN; y<=YMAX; y++) h += `<i class="${y<ya||y>yb?'off':''}" style="height:${c[y]?Math.max(8,c[y]/mx*100):0}%" title="${y}년 ${c[y]||0}개"></i>`;
+  hist.innerHTML = h;
+  ylab.textContent = yfull() ? '전체' : (ya===yb ? `${ya}년` : `${ya} – ${yb}`);
+  yreset.hidden = yfull();
+}
+function onY(e){
+  let a = +y0.value, b = +y1.value;
+  if (a > b) { if (e && e.target===y0) a = b; else b = a; }
+  y0.value = ya = a; y1.value = yb = b; drawYears(); renderList();
+}
+y0.addEventListener('input', onY); y1.addEventListener('input', onY);
+yreset.addEventListener('click', () => { y0.value = YMIN; y1.value = YMAX; onY(); });
 const views = document.getElementById('views');
 function setView(v){
   views.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===v));
@@ -243,7 +284,8 @@ function setView(v){
 views.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
 count.textContent = '작품 불러오는 중…';
 fetch('works.json').then(r => r.json()).then(d => {
-  all = d.map(w => ({...w, has: typeof w.lat === 'number' && typeof w.lng === 'number'}));
+  all = d.map(w => ({...w, has: typeof w.lat === 'number' && typeof w.lng === 'number', yr: yof(w)}));
+  drawYears();
   renderList();
 }).catch(() => { count.textContent = '작품 목록을 불러오지 못했어요. 새로고침해 주세요.'; });
 }
