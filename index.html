@@ -198,6 +198,11 @@ img.fi{opacity:0;transition:opacity .35s ease}img.fi.ld{opacity:1}
 .awctl button{display:grid!important;place-items:center}
 .awctl svg{width:17px;height:17px;fill:none;stroke:var(--aw);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .awctl.on button{background:var(--aw)!important}.awctl.on svg{stroke:#fff}
+.awctl{position:relative;overflow:visible!important}
+.awctl .awb{position:absolute;top:-7px;left:-9px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bg);color:var(--ink);border:1.5px solid var(--aw);font:600 10px/15px 'Pretendard Variable',Pretendard,sans-serif;text-align:center;pointer-events:none;display:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.awctl.on .awb:not(:empty){display:block}
+#awp .aws{margin-left:8px;width:34px;height:20px;border-radius:10px;border:0;background:var(--aw);position:relative;cursor:pointer;flex:none;padding:0}
+#awp .aws::after{content:'';position:absolute;top:2px;left:16px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
 :root{--aw:#c08a1e}:root[data-mode=dark]{--aw:#e0ad45}
 #awp{position:fixed;z-index:2;right:calc(52px + env(safe-area-inset-right));bottom:30px;width:286px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:14px 14px 12px;font-size:13px;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s,transform .25s,visibility 0s linear .25s}
 #awp.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s}
@@ -239,12 +244,6 @@ img.fi{opacity:0;transition:opacity .35s ease}img.fi.ld{opacity:1}
 #card .awbd span.g{border-color:var(--aw);color:var(--aw)}
 #card .meta b.ours{color:var(--acc);font-weight:600}
 #card p.awd{color:var(--mute)}
-#awpill{position:fixed;z-index:2;right:calc(52px + env(safe-area-inset-right));bottom:30px;display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 12px 'Pretendard Variable',Pretendard,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
-#awpill.on{opacity:1;visibility:visible;transition:opacity .2s}
-#awpill i{width:9px;height:9px;border-radius:50%;border:2.5px solid var(--aw)}
-#awpill svg{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round}
-#awpill:hover{border-color:var(--aw)}
-@media (max-width:760px) and (min-height:521px), (max-width:560px){#awpill{top:calc(64px + env(safe-area-inset-top));bottom:auto;right:calc(58px + env(safe-area-inset-right))}}
 #list .sech{display:flex;align-items:center;gap:7px;padding:12px 22px 8px;font-size:12px;font-weight:600;color:var(--aw);border-bottom:1px solid var(--line);background:var(--soft)}
 #list .sech i,.awt i{width:12px;height:12px;border-radius:50%;border:3px solid var(--aw);display:block}
 .th.awt{background:var(--soft)}
@@ -512,26 +511,23 @@ hqCtl.querySelector('button').addEventListener('click', () => {
 // ---- 건축상 수상작 레이어 ----
 const awCtl = document.createElement('div');
 awCtl.className = 'maplibregl-ctrl maplibregl-ctrl-group awctl';
-awCtl.innerHTML = '<button type="button" title="건축상 수상작 보기" aria-label="건축상 수상작 보기" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.6 5 2.6-1.5-7.5"/></svg></button>';
+awCtl.innerHTML = '<button type="button" title="건축상 수상작 보기" aria-label="건축상 수상작 보기" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.6 5 2.6-1.5-7.5"/></svg></button><b class="awb" id="awb"></b>';
 map.addControl({onAdd:()=>awCtl, onRemove:()=>awCtl.remove()}, 'bottom-right');
 const awp = document.createElement('div'); awp.id = 'awp'; awp.setAttribute('role','region'); awp.setAttribute('aria-label','건축상 수상작 필터');
 const YRS = []; for (let y=2017; y<=2026; y++) YRS.push(y);
 const yopt = v => YRS.map(y => `<option${y===v?' selected':''}>${y}</option>`).join('');
-awp.innerHTML = `<h3><i></i>건축상 수상작<small id="awcount"></small><button type="button" class="awx" aria-label="필터 창 접기" title="창만 접기 (수상작은 계속 보여요)">×</button></h3>
+awp.innerHTML = `<h3><i></i>건축상 수상작<small id="awcount"></small><button type="button" class="aws" role="switch" aria-checked="true" aria-label="수상작 끄기" title="수상작 끄기"></button><button type="button" class="awx" aria-label="필터 창 접기" title="창만 접기 (수상작은 계속 보여요)">×</button></h3>
  <div class="awc" id="awc">${Object.entries(AWN).map(([k,n]) => `<button type="button" data-a="${k}" aria-pressed="true">${n}</button>`).join('')}</div>
  <div class="awy">수상 연도 <select id="awy0" aria-label="시작 연도">${yopt(awY0)}</select> – <select id="awy1" aria-label="끝 연도">${yopt(awY1)}</select></div>
  <p class="awn">다른 사무소 작품을 사례조사용으로 보여줘요. 흐린 테두리는 동네 단위 대략 위치예요. 사진은 출처를 밝히면 쓸 수 있는 것만 싣고, 나머지는 원문으로 연결해요. 2022년 이후는 발표 기사 기준이라 일부 빠졌을 수 있어요.</p>`;
 document.body.appendChild(awp);
-const awPill = document.createElement('button'); awPill.type = 'button'; awPill.id = 'awpill'; awPill.title = '수상작 필터 열기';
-awPill.innerHTML = '<i></i><span id="awpc">수상작</span><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
-document.body.appendChild(awPill);
 let awPanelOn = false;
-function awPanel(on){ awPanelOn = on && awOn; awp.classList.toggle('on', awPanelOn); awPill.classList.toggle('on', awOn && !awPanelOn); }
+function awPanel(on){ awPanelOn = on && awOn; awp.classList.toggle('on', awPanelOn); }
 function awSave(){ try { localStorage.setItem('aw', JSON.stringify({on:awOn, sel:[...awSel], y0:awY0, y1:awY1})); } catch {} }
 const awcount = awp.querySelector('#awcount');
 function awRefresh(){
   awcount.textContent = AW.length ? `${awShown().length}곳` : '불러오는 중';
-  awPill.querySelector('#awpc').textContent = AW.length ? `수상작 ${awShown().length}곳` : '수상작';
+  awCtl.querySelector('#awb').textContent = AW.length ? awShown().length : '';
   awSave();
   try { map.getSource('aw')?.setData(awGeo()); } catch {}
 }
@@ -541,13 +537,15 @@ function awLoad(){ if (!awLoaded) awLoaded = fetch('awards.json').then(r => r.js
 function awToggle(on, openPanel = on){
   awOn = on; awCtl.classList.toggle('on', on); awPanel(openPanel);
   awCtl.querySelector('button').setAttribute('aria-pressed', on);
+  awCtl.querySelector('button').title = on ? '수상작 필터 열기' : '건축상 수상작 보기';
   if (!on && awSelId) close();
   if (on) awLoad();
   awVis(); awRefresh();
 }
-awCtl.querySelector('button').addEventListener('click', () => { awToggle(!awOn); awSave(); });
+// 꺼져 있으면 켜고 필터 열기, 켜져 있으면 필터 창만 열고 닫기 (끄기는 창 안 스위치)
+awCtl.querySelector('button').addEventListener('click', () => { if (!awOn) { awToggle(true); awSave(); } else awPanel(!awPanelOn); });
+awp.querySelector('.aws').addEventListener('click', () => { awToggle(false); awSave(); });
 awp.querySelector('.awx').addEventListener('click', () => awPanel(false));
-awPill.addEventListener('click', () => awPanel(true));
 awp.querySelector('#awc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   const k = b.dataset.a; if (awSel.has(k)) { if (awSel.size>1) awSel.delete(k); } else awSel.add(k);
   awp.querySelectorAll('#awc button').forEach(x => x.setAttribute('aria-pressed', awSel.has(x.dataset.a))); awRefresh(); });
@@ -712,12 +710,13 @@ fbtn.addEventListener('click', () => {
 function updFilterCount(){ const n = (use!=='전체') + !yfull(); fcount.textContent = n; fcount.hidden = !n; }
 // 지도 빈 곳을 누르면 카드·목록 숨김
 map.on('click', e => {
+  if (awPanelOn) awPanel(false); // 지도를 누르면 수상작 필터 창은 접힘 (수상작은 계속 보임)
   if (!(SHEET.matches || LAND.matches)) return;
   if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl', ...(awOn?['aw-pt','aw-cl','aw-sel']:[])]}).length) return;
   if (card.classList.contains('show')) close();
   if (SHEET.matches) setSheet('peek'); else if (LAND.matches) setPanel(false);
 });
-map.on('dragstart', () => { if (SHEET.matches && sheet!=='peek') setSheet('peek'); });
+map.on('dragstart', () => { if (awPanelOn) awPanel(false); if (SHEET.matches && sheet!=='peek') setSheet('peek'); });
 for (const m of [SHEET, LAND]) m.addEventListener('change', () => { setPanel(true); setSheet(SHEET.matches ? (card.classList.contains('show') ? 'peek' : 'half') : 'half'); });
 addEventListener('resize', () => { if (SHEET.matches && !d) setSheet(sheet); });
 setSheet('half');
