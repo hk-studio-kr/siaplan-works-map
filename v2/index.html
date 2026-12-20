@@ -95,8 +95,8 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
 .item b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-right:4px;color:var(--mute)}
-#card{position:fixed;right:20px;top:20px;width:360px;max-height:calc(100% - 40px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.18);z-index:4;opacity:0;visibility:hidden;transform:translateY(10px) scale(.985);transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s;pointer-events:none}
-#card.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)}
+#card{position:fixed;right:20px;top:20px;width:360px;max-height:calc(100% - 40px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.18);z-index:4;opacity:0;visibility:hidden;transform:translateY(14px) scale(.985);transition:opacity .18s ease,transform .22s ease,visibility 0s .22s;pointer-events:none}
+#card.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 #card .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
 #card .body{padding:18px}
 #card dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 12px;margin:0 0 14px;font-size:14px}
@@ -468,7 +468,25 @@ function renderList(){
 }
 const geo = s => ({type:'FeatureCollection', features: s.filter(w=>w.has).map(w => ({type:'Feature', id: all.indexOf(w), properties:{id:w.id, name:w.name, ap:w.approx?1:0}, geometry:{type:'Point', coordinates:[w.lng,w.lat]}}))});
 
-function open(id, fly){
+// ---- 작품 열기: 지도가 먼저 다가가고, 거의 도착하면 정보 카드가 스르르 나타남 ----
+let cardTok = 0;
+function cardReveal(tok){ if (tok === cardTok) card.classList.add('show'); }
+// 이미 카드가 떠 있으면 먼저 살짝 사라진 뒤 새 작품으로 바꿈
+function cardSwap(fn){ const tok = ++cardTok; if (card.classList.contains('show')) { card.classList.remove('show'); setTimeout(() => { if (tok === cardTok) fn(); }, 170); } else fn(); }
+function flyReveal(o){
+  const tok = cardTok, tgt = maplibregl.LngLat.convert(o.center);
+  let done = false, t;
+  const near = () => Math.abs(map.getZoom() - o.zoom) < .35 && map.project(map.getCenter()).dist(map.project(tgt)) < 60;
+  const fin = () => { if (done) return; done = true; map.off('move', mv); map.off('moveend', fin); clearTimeout(t); cardReveal(tok); };
+  const mv = () => { if (near()) fin(); };
+  // 비행 시간: 멀거나 많이 확대할수록 길게, 다만 3.2초를 넘지 않게
+  const km = map.getCenter().distanceTo(tgt) / 1000, dz = Math.abs(map.getZoom() - o.zoom);
+  map.flyTo({duration: Math.round(Math.min(3200, Math.max(1100, 1100 + 170*dz + 380*Math.log2(1+km)))), ...o});
+  if (!map.isMoving()) return fin();
+  map.on('move', mv); map.on('moveend', fin); t = setTimeout(fin, 8000);
+}
+function open(id, fly){ cardSwap(() => openNow(id, fly)); }
+function openNow(id, fly){
   const w = all.find(x => x.id === id); if (!w) return;
   sel = id; awSelId = null; try { map.setFilter('aw-sel',['==',['get','id'],-1]); } catch {}
   const rows = [['용도',w.program||w.use],['위치',w.addr],['연도',w.year],['대지면적',w.site],['연면적',w.gfa],['규모',w.floors],['구조',w.struct],['발주처',w.client],['수상',w.award],['진행',w.status]].filter(r=>r[1]);
@@ -480,13 +498,12 @@ function open(id, fly){
    <div class="links">${kakao?`<a href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵에서 보기</a>`:''}${w.src&&/^https?:/.test(w.src)?`<a href="${esc(w.src)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''}</div>
    ${w.approx?'<div class="note">대략적 위치예요. 동·지구 단위로 찍혀 있어요.</div>':''}
    ${!w.has?'<div class="note">지도 위치 정보가 없는 작품입니다.</div>':''}</div>`;
-  card.classList.add('show');
   if (SHEET.matches) setSheet('peek'); if (LAND.matches) setPanel(false);
   document.getElementById('x').onclick = close;
   wire(card, ph.length); markLoaded(card);
   card.querySelectorAll('#cg img').forEach((im,i) => im.onclick = () => { if (!im.parentNode.dataset.dragged) lightbox(ph, i); });
   map.setFilter('sel', ['==', ['get','id'], id]); setOurs();
-  if (fly && w.has) map.flyTo({center:[w.lng,w.lat], zoom:Math.max(map.getZoom(), is3D ? 16.2 : 15), ...(is3D ? {pitch:58} : {}), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10, left:0, right:0} : {...basePad(), right:card.offsetWidth+30}, speed:1.1, curve:1.6});
+  if (fly && w.has) flyReveal({center:[w.lng,w.lat], zoom:Math.max(map.getZoom(), is3D ? 16.2 : 15), ...(is3D ? {pitch:58} : {}), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10, left:0, right:0} : {...basePad(), right:card.offsetWidth+30}, speed:1.1, curve:1.6}); else cardReveal(cardTok);
   markSel();
   list.querySelector('.on')?.scrollIntoView({block:'nearest', behavior:'smooth'});
   // 다음 사진 미리 받아두기
@@ -555,7 +572,7 @@ function zoomable(g){
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
   lb.querySelectorAll('.pv,.nx').forEach(b => b.addEventListener('click', reset, true));
 }
-function close(){ sel=null; awSelId=null; card.classList.remove('show'); map.setFilter('sel',['==',['get','id'],'']); try { map.setFilter('aw-sel',['==',['get','id'],-1]); } catch {} markSel(); setOurs(); }
+function close(){ cardTok++; sel=null; awSelId=null; card.classList.remove('show'); map.setFilter('sel',['==',['get','id'],'']); try { map.setFilter('aw-sel',['==',['get','id'],-1]); } catch {} markSel(); setOurs(); }
 
 // ---- 지도 ----
 const map = new maplibregl.Map({container:'map', style:mkStyle(), center:[127.6,36.3], zoom:startZoom(), attributionControl:{compact:true, customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}, fadeDuration:200, dragRotate:false, pitchWithRotate:true, maxPitch:65, localIdeographFontFamily:"'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"});
@@ -576,7 +593,7 @@ map.addControl({onAdd:()=>hqCtl, onRemove:()=>hqCtl.remove()}, 'bottom-right');
 function hqShow(on){ hqEl.classList.toggle('on',on); hqCtl.classList.toggle('on',on); if(!on && hqPop.isOpen()) hqPop.remove(); }
 hqCtl.querySelector('button').addEventListener('click', () => {
   if (hqEl.classList.contains('on')) { hqShow(false); return; }
-  if (card.classList.contains('show')) close();
+  cardTok++; if (card.classList.contains('show')) close();
   if (SHEET.matches) setSheet('peek'); else if (LAND.matches) setPanel(false);
   hqShow(true);
   map.flyTo({center:[HQ.lng,HQ.lat], zoom:16, padding: SHEET.matches ? {top:0,left:0,right:0,bottom:side.offsetHeight} : basePad(), speed:1.1, curve:1.6, essential:true});
@@ -633,7 +650,8 @@ try { const st = JSON.parse(localStorage.getItem('aw') || 'null');
     if (YRS.includes(st.y0)) awY0 = st.y0; if (YRS.includes(st.y1)) awY1 = st.y1;
     awy0.value = awY0; awy1.value = awY1; awp.querySelectorAll('#awc button').forEach(x => x.setAttribute('aria-pressed', awSel.has(x.dataset.a)));
     if (st.on) map.once('load', () => awToggle(true, false)); } } catch {}
-function awOpen(r){
+function awOpen(r){ cardSwap(() => awOpenNow(r)); }
+function awOpenNow(r){
   sel = null; markSel(); map.setFilter('sel',['==',['get','id'],'']);
   awSelId = r.id; try { map.setFilter('aw-sel',['==',['get','id'],r.id]); } catch {}
   const bd = r.awards.map(w => `<span class="${/대상/.test(w.g)?'g':''}">${w.y} ${esc(AWN[w.a])}${w.g?' · '+esc(w.g):''}</span>`).join('');
@@ -648,11 +666,10 @@ function awOpen(r){
    ${r.desc?`<p class="awd">${esc(r.desc)}…</p>`:''}
    <div class="links">${(r.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')}<a href="${img}" target="_blank" rel="noopener">사진 검색</a><a href="${km}" target="_blank" rel="noopener">카카오맵</a></div>
    ${r.prec==='approx'?'<div class="note">대략적 위치예요. 동 단위로 찍혀 있어요.</div>':''}</div>`;
-  card.classList.add('show');
   if (SHEET.matches) setSheet('peek'); if (LAND.matches) setPanel(false);
   document.getElementById('x').onclick = close;
   markLoaded(card);
-  map.flyTo({center:[r.lng,r.lat], zoom:Math.max(map.getZoom(),14), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10, left:0, right:0} : {...basePad(), right:card.offsetWidth+30}, speed:1.1, curve:1.6});
+  flyReveal({center:[r.lng,r.lat], zoom:Math.max(map.getZoom(),14), padding: SHEET.matches ? {top:card.offsetHeight+10, bottom:side.offsetHeight+10, left:0, right:0} : {...basePad(), right:card.offsetWidth+30}, speed:1.1, curve:1.6});
 }
 map.on('load', () => {
   map.on('click', 'aw-sel', e => {}); map.on('click', 'aw-pt', e => {
@@ -788,7 +805,7 @@ map.on('click', e => {
   if (awPanelOn) awPanel(false); // 지도를 누르면 수상작 필터 창은 접힘 (수상작은 계속 보임)
   if (!(SHEET.matches || LAND.matches)) return;
   if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl', ...(awOn?['aw-pt','aw-cl','aw-sel']:[])]}).length) return;
-  if (card.classList.contains('show')) close();
+  cardTok++; if (card.classList.contains('show')) close();
   if (SHEET.matches) setSheet('peek'); else if (LAND.matches) setPanel(false);
 });
 map.on('dragstart', () => { if (awPanelOn) awPanel(false); if (SHEET.matches && sheet!=='peek') setSheet('peek'); });
@@ -939,7 +956,7 @@ function go(i){
 function pauseTour(){ if (!tourOn || tPaused) return; halt(); tPaused = true; setPlayIcon(); }
 function startTour(){
   TL = tourList(); if (!TL.length || tourOn) return;
-  if (card.classList.contains('show')) close();
+  cardTok++; if (card.classList.contains('show')) close();
   tourOn = true; document.body.classList.add('touring'); awPanel(false); hqShow(false);
   if (!is3D) set3D(true, false);
   tourEl.classList.add('on'); TI = 0; caption(TL[0]);
