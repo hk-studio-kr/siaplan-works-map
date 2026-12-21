@@ -51,7 +51,8 @@
   ],
   "thumb": "img/file1_1606441402i6zzkqf0hr.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=1&idx=273",
-  "geo": "verified"
+  "geo": "verified",
+  "rep": true
  },
  {
   "id": "s1-002",
@@ -80,7 +81,8 @@
   ],
   "thumb": "img/file1_161000686327s6euhqq3.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=1&idx=274",
-  "geo": "verified"
+  "geo": "verified",
+  "rep": true
  },
  {
   "id": "s1-003",
@@ -147,7 +149,7 @@
   "gfa": "457,944㎡",
   "year": "1998",
   "status": "준공(2003)",
-  "award": "2003 서울시 건축상 수상",
+  "award": "2003 서울특별시 건축상 동상, 2003 한국건축문화대상 입선",
   "desc": "생활환경의 변화에 대응하는 one stop living 서비스가 가능한 최고급 주거단지를 목표로 주거의 근본 기능을 충족시키면서 미래의 주거환경 변화에 부합하는 공간을 창출하고자 하였다. 3개의 주거동, 1개의 업무동, 1개의 상가동으로 구성된 단지는 모던하면서도 클래식한 분위기로 고급스러운 이미지를 연출하며 고품격의 주거공간을 이루고 있다.",
   "lat": 37.48949,
   "lng": 127.05278,
@@ -160,7 +162,9 @@
   ],
   "thumb": "img/file1_1438319216.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=1&idx=170",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true,
+  "rep": true
  },
  {
   "id": "s1-006",
@@ -173,7 +177,7 @@
   "gfa": "222,974㎡",
   "year": "2001",
   "status": "준공(2004)",
-  "award": "2004 건축문화대상 수상",
+  "award": "2005 한국건축문화대상 대상",
   "desc": "나뭇잎을 형상화한 Y자형의 타워는 미래지향적인 도심 주거를 표현하고 주변 건물과 차별화를 이룸으로써 랜드마크로 자리매김하고 있다. 요철로 된 역동적이고 다이나믹한 입면을 통해 매스의 위압감과 지루함을 감소시키면서 태양의 위치에 따라 변화되는 파시드를 보여준다. 반면 배의 이미지를 형상화한 스포츠동은 고층 건물 사이를 부유하는 듯하며 도시 가로면에 활력을 불어넣는 거대한 방주로 읽혀질 것이다.",
   "lat": 37.487337,
   "lng": 127.052831,
@@ -182,7 +186,9 @@
   ],
   "thumb": "img/file1_1438320004.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=1&idx=171",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true,
+  "rep": true
  },
  {
   "id": "s1-007",
@@ -208,7 +214,8 @@
   ],
   "thumb": "img/file1_1437021168.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=1&idx=174",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true
  },
  {
   "id": "s1-008",
@@ -234,7 +241,8 @@
   ],
   "thumb": "img/file1_1438232556.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=1&idx=173",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true
  },
  {
   "id": "s1-009",
@@ -679,7 +687,7 @@
   "gfa": "12,256.57 ㎡",
   "year": "2024",
   "status": "2026년 완료",
-  "award": "2026 대한민국 공간문화대상 대상(대통령상), 제15회 서울시 좋은빛상",
+  "award": "2026 대한민국 공간문화대상 대상(대통령상), 2026 서울시 좋은빛상 설계부문 우수상",
   "desc": "유한양행 창립 100주년을 기념하여 1963년에 지어진 구사옥을 복합문화시설로 리모델링한 프로젝트입니다. 내부 공간은 기업의 유산을 보존하는 전시동과 지역 사회와 공유하는 상생동으로 새롭게 재편되었습니다. 중심부에는 진입층 역할의 선큰정원과 옛 흔적을 간직한 초화정원을 두어 시설 전체를 유기적으로 연결했습니다. 붉은 벽돌 입면을 복원하고 상부에 투명한 유리 매스를 더해, 과거의 물성과 현대적 구조가 하나의 건축 안에 공존하도록 설계했습니다. 이를 통해 기업의 역사와 시민의 일상이 교차하며 새로운 100년을 이어가는 열린 장소로 거듭납니다.",
   "lat": 37.512288,
   "lng": 126.933798,
@@ -697,7 +705,9 @@
   ],
   "thumb": "img/file1_1784768180rwl2c9bvew.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=303",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true,
+  "rep": true
  },
  {
   "id": "s2-028",
@@ -725,7 +735,8 @@
    "img/b_file_1719378314ohnqspn186.jpg"
   ],
   "thumb": "img/file1_1719378314xxhtibcxs4.jpg",
-  "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=297"
+  "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=297",
+  "rep": true
  },
  {
   "id": "gwanggyo-plaza",
@@ -754,7 +765,8 @@
    "img/b_file_169172643132fi8nyrri.jpg"
   ],
   "thumb": "img/file1_1691726431wvdytddm8r.jpg",
-  "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=296"
+  "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=296",
+  "rep": true
  },
  {
   "id": "changdong-sanggye",
@@ -786,7 +798,8 @@
   ],
   "thumb": "img/file1_16915577024asj809pxw.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=268",
-  "geo": "verified"
+  "geo": "verified",
+  "rep": true
  },
  {
   "id": "s2-031",
@@ -863,7 +876,10 @@
   ],
   "thumb": "img/file1_1618377498qq0xcvavy7.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=215",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true,
+  "award": "2021 서울특별시 건축상 시민공감특별상",
+  "rep": true
  },
  {
   "id": "s2-034",
@@ -887,7 +903,10 @@
   ],
   "thumb": "img/file1_1785116228w3gezumtxa.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=272",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true,
+  "award": "2025 Architecture MasterPrize(AMP) Honorable Mention",
+  "rep": true
  },
  {
   "id": "jeonju-station",
@@ -926,7 +945,7 @@
   "gfa": "39,516㎡",
   "year": "2010",
   "status": "설계 진행 중",
-  "award": "2010 국제현상설계 당선",
+  "award": "2014 한국건축문화대상 대상, 2014 한국건축가협회상 (공동설계)",
   "desc": "Collaboration : 엠피아트‘마당’ 개념을 도입해 주변과 조응하는 공간을 만들었으며, 건물 내외를 유기적으로 연결했다. 열린마당, 경복궁마당, 미술관마당, 도서관마당, 종친부마당, 미디어 박스 등의 공간들이 적절하게 배치되어 사방이 열린 모습을 띈다. 기무사 시절의 위압적인 담장은 걷어낸다. 미술관 마당은 각종 모임에 자유롭게 활용할 수 있도록 개방할 계획이며 북촌길과 인접한 도서관마당에는 길을 가다 쉬어갈 수 있는 조그만 숲을 조성하기로 했다. 미디어 박스는 다양한 영상물을 상영하는 공간이다.",
   "lat": 37.57887,
   "lng": 126.98068,
@@ -941,7 +960,9 @@
   ],
   "thumb": "img/file1_1438233521.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=127",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true,
+  "rep": true
  },
  {
   "id": "s2-037",
@@ -1014,7 +1035,8 @@
    "img/1438739175_5.jpg"
   ],
   "thumb": "img/file1_1438739175.jpg",
-  "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=130"
+  "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=130",
+  "prize": true
  },
  {
   "id": "s2-040",
@@ -1047,7 +1069,8 @@
   ],
   "thumb": "img/file1_1438761018.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=92",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true
  },
  {
   "id": "s2-041",
@@ -1484,7 +1507,8 @@
   ],
   "thumb": "img/file1_1436231489.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=124",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true
  },
  {
   "id": "s2-060",
@@ -1657,7 +1681,7 @@
   "gfa": "2,878m²",
   "year": "1994",
   "status": "준공(1995)",
-  "award": "건축문화대상 수상",
+  "award": "1996 한국건축문화대상 본상",
   "desc": "수원의 상징물인 수원성을 모티브로 하여 건물의 양쪽에 가벽을 세우고 석제로 마감함으로써 성곽과 같은 이미지를 \n\n부여하였고 한쪽 면을 완만한 곡선으로 처리하여 수원성의 성벽에서 느껴지는 곡선미를 표현하였다. 작은 덩어리들이 조합된\n\n형태는 중압감을 해소하고 주변들과 조화를 이루고 있다. 막구조로 된 객석 상부 차양은 반투광성을 가지고 있어 자연광이\n\n내부로 투과되어 은은한 분위기를 조성한다.",
   "lat": 37.25909,
   "lng": 127.03634,
@@ -1668,7 +1692,8 @@
   ],
   "thumb": "img/file1_1436230598.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=2&idx=120",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true
  },
  {
   "id": "h85",
@@ -1721,7 +1746,7 @@
   "site": "35,321㎡",
   "gfa": "103,314㎡",
   "status": "2024준공",
-  "award": "제43회 서울특별시 건축상 최우수상",
+  "award": "2025 한국건축문화대상 대상(대통령상), 제43회 서울특별시 건축상 최우수상",
   "desc": "2019년 설계공모 당선작으로 서울시 특별건축계획구역인 서울시 고덕강일 10블럭 공동주택이며 2024년 2월에 준공된 아파트입니다. 기존 한국형 아파트 형식을 벗어나 공동주택의 ‘사회적 역할론’ 에서 출발하여 공동주택이 도시에서 가져야 할 공동성의 역할과 장소적 특정성/ 도시와 단지의 연결성/ 저층+중층+고층 입체적 구성으로 만들어진 다양한 크기와 형식의 외부공간 마당을 가진, 현대의 다채로운 개개인의 삶에 대응하는 ‘차이의 복합체’로서 서울 도시풍경에 고유한 정체성을 부여한 공동주택 아파트 입니다.",
   "lat": 37.560101,
   "lng": 127.180794,
@@ -1738,7 +1763,9 @@
   ],
   "thumb": "img/file1_1718686446zk9y4yj5tv.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=3&idx=264",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true,
+  "rep": true
  },
  {
   "id": "s3-068",
@@ -1749,7 +1776,7 @@
   "addr": "서울시 강동구 둔촌동",
   "site": "27,664㎡",
   "status": "2024준공",
-  "award": "2025한국리모델링건축대전 대상",
+  "award": "2025 한국리모델링건축대전 대상",
   "desc": "1984년에 준공된 둔촌현대1차는 30년 이상 사용으로 노후화됨에 따라, 조합원의 적극적인 참여, 설계사·시공사의 효율적 협업을 기반으로 리모델링이 추진되었습니다. 공사기간 단축과 주변환경 영향 최소화를 위해 탑다운공법(DBS)을 적용, 지하와 지상 공정을 동시 진행하여 미래 가치 창출을 목표로 하였습니다.",
   "lat": 37.531725,
   "lng": 127.146533,
@@ -1762,7 +1789,9 @@
   ],
   "thumb": "img/file1_1755154436kg2ev6mfna.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=3&idx=222",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true,
+  "rep": true
  },
  {
   "id": "sejong-campus",
@@ -1791,7 +1820,8 @@
    "img/b_file_1781676039x16k7bhae1.jpg"
   ],
   "thumb": "img/file1_17816750232y148csoh7.jpg",
-  "src": "http://siaplan.com/ko/m11_view.php?cate=3&idx=271"
+  "src": "http://siaplan.com/ko/m11_view.php?cate=3&idx=271",
+  "rep": true
  },
  {
   "id": "s3-070",
@@ -2028,7 +2058,8 @@
   ],
   "thumb": "img/file1_1610008625zscfql8c2j.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=3&idx=278",
-  "geo": "verified"
+  "geo": "verified",
+  "rep": true
  },
  {
   "id": "s3-080",
@@ -3205,7 +3236,7 @@
   "gfa": "913m²",
   "year": "1997",
   "status": "준공(1998)",
-  "award": "1998 건축문화대상 수상",
+  "award": "1998 한국건축문화대상 본상",
   "desc": "계획대지는 남산 Hyatt호텔 근처로 외국 대사관과 고급 주택가에 자리잡고 있다.이 때문에 작은 평수이면서도 주변환경과 \n\n어울리고 거주자의 쾌적한 생활을 위한 완충공간인 정원의 공간감을 살리고자 하였다. 전면에 스크린을 배치하여 대지 내의\n\n개방성을 강조하였고, 스틸루버를 설치함으로써 건물에 통일감을 줌과 동시에 고급 주택가 사이에서 간결한 공동주택의 \n\n이미지를 도출할 수 있었다. 대지의 레벨차를 이용하여 주차와 동선을 처리하였다.",
   "lat": 37.540266,
   "lng": 126.991527,
@@ -3215,7 +3246,8 @@
    "img/1438825277_1.jpg"
   ],
   "thumb": "img/file1_1438825277.jpg",
-  "src": "http://siaplan.com/ko/m11_view.php?cate=3&idx=202"
+  "src": "http://siaplan.com/ko/m11_view.php?cate=3&idx=202",
+  "prize": true
  },
  {
   "id": "s3-135",
@@ -3425,7 +3457,8 @@
   ],
   "thumb": "img/file1_1438739992.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=4&idx=112",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true
  },
  {
   "id": "s4-144",
@@ -4183,7 +4216,8 @@
   ],
   "thumb": "img/file1_1436164421.jpg",
   "src": "http://siaplan.com/ko/m11_view.php?cate=5&idx=103",
-  "geo": "verified"
+  "geo": "verified",
+  "prize": true
  },
  {
   "id": "s5-176",

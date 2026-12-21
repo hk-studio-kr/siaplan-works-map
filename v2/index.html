@@ -86,7 +86,9 @@ h1 span{color:var(--mute);font-weight:400;font-size:15px;padding-bottom:2px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips button:focus-visible,.item:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .count{padding:8px 22px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.lg{display:flex;align-items:center;gap:5px}.lg .d{width:9px;height:9px;border-radius:50%;background:var(--ink);display:inline-block}.lg .d.o{background:var(--bg);border:2px solid var(--ink);margin-left:6px}
+.lg{display:flex;align-items:center;gap:5px}.lg .d{width:9px;height:9px;border-radius:50%;background:var(--ink);display:inline-block}.lg .d.o{background:var(--bg);border:2px solid var(--ink);margin-left:6px}.lg .d.pr{border:2.5px solid #c08a1e;margin-left:6px;width:11px;height:11px}.lg .d.rp{width:13px;height:13px;margin-left:6px;background:#8a8a8a;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line)}
+.tag.pr{border-color:#c08a1e;color:#a8770f;font-weight:600}.tag.rp{border-color:var(--ink);color:var(--ink);font-weight:600}
+:root[data-mode=dark] .lg .d.pr,:root[data-mode=dark] .tag.pr{border-color:#e0ad45;color:#e0ad45}
 #list{flex:1;overflow-y:auto;margin:0;padding:0;list-style:none}
 .item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
 .item:hover,.item.on{background:var(--soft)}
@@ -317,7 +319,7 @@ body.touring #side,body.touring #ptab,body.touring #showList,body.touring #card,
    </div>
   </div>
  </header>
- <div class="count" id="countbar"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치</span></div>
+ <div class="count" id="countbar"><span id="count"></span><span class="lg"><i class="d"></i>정확한 위치 <i class="d o"></i>대략적 위치 <i class="d pr"></i>수상작 <i class="d rp"></i>대표작</span></div>
  <ul id="list"></ul>
 </aside>
 <button type="button" id="ptab" aria-label="목록 숨기기" title="목록 숨기기/보기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -339,7 +341,7 @@ const z = (a,b)=>['interpolate',['exponential',1.5],['zoom'],...a.flatMap((v,i)=
 const mkStyle = () => ({
  version:8,
  glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
- sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'}, works:{type:'geojson', data:geo(shown()), cluster:true, clusterRadius:38, clusterMaxZoom:13}, aw:{type:'geojson', data:awGeo(), cluster:true, clusterRadius:34, clusterMaxZoom:12}, ours:{type:'geojson', data:oursGeo()}},
+ sources:{om:{type:'vector',url:'https://tiles.openfreemap.org/planet'}, works:{type:'geojson', data:geo(shown()), cluster:true, clusterRadius:38, clusterMaxZoom:13}, rep:{type:'geojson', data:geo(shown(), true)}, aw:{type:'geojson', data:awGeo(), cluster:true, clusterRadius:34, clusterMaxZoom:12}, ours:{type:'geojson', data:oursGeo()}},
  light:{anchor:'map', color:'#ffffff', intensity:.32, position:[1.15,210,32]},
  layers:[
   {id:'bg',type:'background',paint:{'background-color':C.land}},
@@ -373,14 +375,40 @@ function awLayers(){
    {id:'aw-label', type:'symbol', source:'aw', minzoom:15, filter:['!',['has','point_count']], layout:{...v,'text-field':['get','name'],'text-font':FONT,'text-size':11,'text-offset':[0,1.1],'text-anchor':'top','text-max-width':10}, paint:{'text-color':AWC,'text-halo-color':C.txtHalo,'text-halo-width':1.6}}
   ];
 }
+const GOLD = () => document.documentElement.dataset.mode==='dark' ? '#e0ad45' : '#c08a1e';
+// ---- 대표작 사진 마커: 썸네일을 동그랗게 잘라 지도 아이콘으로 (테마 바뀌면 다시 그림) ----
+const REPIMG = {}, RPX = 64;
+function repDraw(w){
+  const cv = document.createElement('canvas'); cv.width = cv.height = RPX*2; const g = cv.getContext('2d'), c = RPX;
+  const ring = w.prize ? 7 : 0, rim = 5, r = c - 3;
+  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 5; g.shadowOffsetY = 1.5;
+  g.beginPath(); g.arc(c, c, r, 0, 7); g.fillStyle = w.prize ? GOLD() : C.ptLine; g.fill(); g.shadowColor = 'transparent';
+  if (ring) { g.beginPath(); g.arc(c, c, r-ring, 0, 7); g.fillStyle = C.ptLine; g.fill(); }
+  const ir = r - ring - rim; g.save(); g.beginPath(); g.arc(c, c, ir, 0, 7); g.clip();
+  g.fillStyle = TONE[w.use] || '#444'; g.fillRect(0, 0, c*2, c*2);
+  const im = REPIMG[w.id];
+  if (im && im.complete && im.naturalWidth) { const s = Math.max(ir*2/im.naturalWidth, ir*2/im.naturalHeight), dw = im.naturalWidth*s, dh = im.naturalHeight*s; g.drawImage(im, c-dw/2, c-dh/2, dw, dh); }
+  g.restore();
+  return g.getImageData(0, 0, c*2, c*2);
+}
+function repIcon(id){
+  const w = all.find(x => x.id === id); if (!w) return;
+  const key = 'rep-'+id, data = repDraw(w);
+  if (map.hasImage(key)) map.updateImage(key, data); else map.addImage(key, data, {pixelRatio:2});
+  if (!REPIMG[id]) { const im = REPIMG[id] = new Image(); im.decoding = 'async'; im.onload = () => { try { map.updateImage(key, repDraw(w)); } catch {} }; im.src = sz(w.thumb || w.photos[0], 't'); }
+}
 function worksLayers(){
   return [
    {id:'cl', type:'circle', source:'works', filter:['has','point_count'], paint:{'circle-color':C.pt,'circle-radius':['step',['get','point_count'],14,10,18,30,24],'circle-stroke-color':C.ptLine,'circle-stroke-width':2}},
    {id:'cl-n', type:'symbol', source:'works', filter:['has','point_count'], layout:{'text-field':['get','point_count_abbreviated'],'text-font':FONTB,'text-size':12}, paint:{'text-color':C.clText}},
-   {id:'pt', type:'circle', source:'works', filter:['!',['has','point_count']], paint:{'circle-color':['case',['==',['get','ap'],1],C.ap,C.pt],'circle-radius':z([9,16],[4,8]),'circle-stroke-color':['case',['==',['get','ap'],1],C.apLine,C.ptLine],'circle-stroke-width':['case',['==',['get','ap'],1],2,1.5]}},
-   {id:'hov', type:'circle', source:'works', filter:['==',['get','id'],''], paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':z([9,16],[9,14]),'circle-stroke-color':'#ff4b1f','circle-stroke-width':2}},
-   {id:'sel', type:'circle', source:'works', filter:['==',['get','id'],sel||''], paint:{'circle-color':'#ff4b1f','circle-radius':z([9,16],[7,12]),'circle-stroke-color':C.ptLine,'circle-stroke-width':3}},
-   {id:'pt-label', type:'symbol', source:'works', minzoom:14, filter:['!',['has','point_count']], layout:{'text-field':['get','name'],'text-font':FONTB,'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-max-width':10}, paint:{'text-color':C.txt,'text-halo-color':C.txtHalo,'text-halo-width':1.6}}
+   {id:'pt', type:'circle', source:'works', filter:['all',['!',['has','point_count']],['!=',['get','rep'],1]], paint:{'circle-color':['case',['==',['get','ap'],1],C.ap,C.pt],'circle-radius':['interpolate',['exponential',1.5],['zoom'],9,['case',['==',['get','pr'],1],5.5,4],16,['case',['==',['get','pr'],1],10,8]],'circle-stroke-color':['case',['==',['get','pr'],1],GOLD(),['==',['get','ap'],1],C.apLine,C.ptLine],'circle-stroke-width':['case',['==',['get','pr'],1],3,['==',['get','ap'],1],2,1.5]}},
+   // 대표작: 사진이 든 동그라미 (수상작이면 바깥에 금색 테두리)
+   {id:'rep', type:'symbol', source:'rep', layout:{'icon-image':['concat','rep-',['get','id']],'icon-size':['interpolate',['linear'],['zoom'],6,.44,11,.62,15,.8],'icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','pr'],'text-field':['step',['zoom'],'',13,['get','name']],'text-font':FONTB,'text-size':12,'text-offset':[0,2.6],'text-anchor':'top','text-max-width':10,'text-optional':true}, paint:{'text-color':C.txt,'text-halo-color':C.txtHalo,'text-halo-width':1.6}},
+   {id:'hov', type:'circle', source:'works', filter:['==',['get','id'],''], paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':['interpolate',['linear'],['zoom'],6,['case',['==',['get','rep'],1],14,6],11,['case',['==',['get','rep'],1],20,8.5],15,['case',['==',['get','rep'],1],26,13]],'circle-stroke-color':'#ff4b1f','circle-stroke-width':2}},
+   {id:'sel', type:'circle', source:'works', filter:['==',['get','id'],sel||''], paint:{'circle-color':['case',['==',['get','rep'],1],'rgba(0,0,0,0)','#ff4b1f'],'circle-radius':['interpolate',['linear'],['zoom'],6,['case',['==',['get','rep'],1],14,5.5],11,['case',['==',['get','rep'],1],20,7.5],15,['case',['==',['get','rep'],1],26,12]],'circle-stroke-color':['case',['==',['get','rep'],1],'#ff4b1f',C.ptLine],'circle-stroke-width':3}},
+   {id:'rep-hov', type:'circle', source:'rep', filter:['==',['get','id'],''], paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':['interpolate',['linear'],['zoom'],6,16,11,22,15,28],'circle-stroke-color':'#ff4b1f','circle-stroke-width':2}},
+   {id:'rep-sel', type:'circle', source:'rep', filter:['==',['get','id'],sel||''], paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':['interpolate',['linear'],['zoom'],6,16,11,22,15,28],'circle-stroke-color':'#ff4b1f','circle-stroke-width':3}},
+   {id:'pt-label', type:'symbol', source:'works', minzoom:14, filter:['all',['!',['has','point_count']],['!=',['get','rep'],1]], layout:{'text-field':['get','name'],'text-font':FONTB,'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-max-width':10}, paint:{'text-color':C.txt,'text-halo-color':C.txtHalo,'text-halo-width':1.6}}
   ];
 }
 // ---- 데이터 ----
@@ -448,7 +476,7 @@ function renderList(){
   list.innerHTML = s.map(w => `<li class="item${sel===w.id?' on':''}" tabindex="0" data-id="${esc(w.id)}">
     <div class="th" style="background-color:${TONE[w.use]||'#444'}">${(w.thumb||w.photos?.[0]) ? `<img class="fi" src="${esc(sz(w.thumb||w.photos[0],'t'))}" alt="" loading="lazy" decoding="async" width="64" height="64">` : esc((w.name||'?').trim()[0])}</div>
     <div><b>${esc(w.name)}</b><small>${esc(w.addr || (w.overseas?'해외':''))}</small>
-    <small>${w.status?`<span class="tag">${esc(w.status)}</span>`:''}${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</small></div></li>`).join('');
+    <small>${w.rep?'<span class="tag rp">대표작</span>':''}${w.prize?'<span class="tag pr">수상</span>':''}${w.status?`<span class="tag">${esc(w.status)}</span>`:''}${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</small></div></li>`).join('');
   // 검색어가 있으면 건축상 수상작(이름·설계자·주소)도 함께 찾기
   if (q && typeof awLoad==='function') {
     if (!AW.length) awLoad().then(() => { if (q) renderSoon(); });
@@ -463,10 +491,12 @@ function renderList(){
     }
   }
   markLoaded(list);
-  try { map.getSource('works')?.setData(geo(s)); } catch {}
+  try { map.getSource('works')?.setData(geo(s)); map.getSource('rep')?.setData(geo(s, true)); } catch {}
   setOurs();
 }
-const geo = s => ({type:'FeatureCollection', features: s.filter(w=>w.has).map(w => ({type:'Feature', id: all.indexOf(w), properties:{id:w.id, name:w.name, ap:w.approx?1:0}, geometry:{type:'Point', coordinates:[w.lng,w.lat]}}))});
+// 대표작은 묶음(클러스터)에 넣지 않고 따로 항상 보이게
+const isRep = w => !!(w.rep && (w.thumb || w.photos?.length));
+const geo = (s, rep=false) => ({type:'FeatureCollection', features: s.filter(w => w.has && isRep(w)===rep).map(w => ({type:'Feature', id: all.indexOf(w), properties:{id:w.id, name:w.name, ap:w.approx?1:0, pr:w.prize?1:0, rep:isRep(w)?1:0}, geometry:{type:'Point', coordinates:[w.lng,w.lat]}}))});
 
 // ---- 작품 열기: 지도가 먼저 다가가고, 거의 도착하면 정보 카드가 스르르 나타남 ----
 let cardTok = 0;
@@ -493,7 +523,7 @@ function openNow(id, fly){
   const kakao = w.has ? `https://map.kakao.com/link/map/${encodeURIComponent(w.name)},${w.lat},${w.lng}` : '';
   const ph = w.photos || [];
   card.innerHTML = `<div class="ghead">${ph.length ? gal(ph,'cg','m') : `<div class="gal" style="background:${TONE[w.use]||'#222'}"></div>`}<button class="x" id="x" aria-label="닫기">×</button></div>
-   <div class="body"><h2>${esc(w.name)}</h2><div class="meta">${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</div><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+   <div class="body"><h2>${esc(w.name)}</h2><div class="meta">${w.rep?'<span class="tag rp">대표작</span>':''}${w.prize?'<span class="tag pr">수상작</span>':''}${esc(w.use||'')}${w.year?' · '+esc(w.year):''}</div><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
    ${w.desc?`<p>${esc(w.desc)}</p>`:''}
    <div class="links">${kakao?`<a href="${esc(kakao)}" target="_blank" rel="noopener">카카오맵에서 보기</a>`:''}${w.src&&/^https?:/.test(w.src)?`<a href="${esc(w.src)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''}</div>
    ${w.approx?'<div class="note">대략적 위치예요. 동·지구 단위로 찍혀 있어요.</div>':''}
@@ -576,6 +606,8 @@ function close(){ cardTok++; sel=null; awSelId=null; card.classList.remove('show
 
 // ---- 지도 ----
 const map = new maplibregl.Map({container:'map', style:mkStyle(), center:[127.6,36.3], zoom:startZoom(), attributionControl:{compact:true, customAttribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}, fadeDuration:200, dragRotate:false, pitchWithRotate:true, maxPitch:65, localIdeographFontFamily:"'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif"});
+{ const sf = map.setFilter.bind(map); map.setFilter = (id, f, o) => { const r = sf(id, f, o); if ((id==='sel'||id==='hov') && map.getLayer('rep-'+id)) sf('rep-'+id, f, o); return r; }; }
+map.on('styleimagemissing', e => { if (e.id.startsWith('rep-')) repIcon(e.id.slice(4)); });
 map.addControl(new maplibregl.NavigationControl({showCompass:true, visualizePitch:true}), 'bottom-right');
 map.touchZoomRotate.disableRotation(); map.scrollZoom.setWheelZoomRate(1/320);
 // ---- 시아플랜 본사 (홈페이지 CONTACT 주소, 카카오 주소 검색 좌표) ----
@@ -625,7 +657,7 @@ function awRefresh(){
 }
 function awVis(){ for (const L of ['aw-cl','aw-cl-n','aw-pt','aw-sel','aw-label']) { try { map.setLayoutProperty(L, 'visibility', awOn?'visible':'none'); } catch {} } }
 let awLoaded = null;
-function awLoad(){ if (!awLoaded) awLoaded = fetch('awards.json').then(r => r.json()).then(d => { AW = d.items; awRefresh(); }).catch(() => { awcount.textContent = '불러오지 못했어요'; }); return awLoaded; }
+function awLoad(){ if (!awLoaded) awLoaded = fetch('awards.json').then(r => r.json()).then(d => { AW = d.items.filter(r => !r.ours); awRefresh(); }).catch(() => { awcount.textContent = '불러오지 못했어요'; }); return awLoaded; }
 function awToggle(on, openPanel = on){
   awOn = on; awCtl.classList.toggle('on', on); awPanel(openPanel);
   awCtl.querySelector('button').setAttribute('aria-pressed', on);
@@ -673,12 +705,12 @@ function awOpenNow(r){
 }
 map.on('load', () => {
   map.on('click', 'aw-sel', e => {}); map.on('click', 'aw-pt', e => {
-    if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl']}).length) return;
+    if (map.queryRenderedFeatures(e.point, {layers:['pt','rep','sel','cl']}).length) return;
     const id = e.features[0].properties.id, r = AW.find(x => x.id===id); if (!r) return;
     awOpen(r);
   });
   map.on('click', 'aw-cl', async e => {
-    if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl']}).length) return;
+    if (map.queryRenderedFeatures(e.point, {layers:['pt','rep','sel','cl']}).length) return;
     const f = e.features[0], zm = await map.getSource('aw').getClusterExpansionZoom(f.properties.cluster_id);
     map.easeTo({center:f.geometry.coordinates, zoom:zm, duration:550, easing:t => 1-Math.pow(1-t,3)});
   });
@@ -688,7 +720,7 @@ hqPop.on('close', () => { setTimeout(()=>{ if(!hqPop.isOpen()) hqShow(false); },
 
 map.on('load', () => {
   const pop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:10});
-  for (const L of ['pt','sel']) {
+  for (const L of ['pt','rep','sel']) {
     map.on('click', L, e => open(e.features[0].properties.id, true));
     map.on('mouseenter', L, e => { map.getCanvas().style.cursor='pointer'; pop.setLngLat(e.features[0].geometry.coordinates).setText(e.features[0].properties.name).addTo(map); });
     map.on('mouseleave', L, () => { map.getCanvas().style.cursor=''; pop.remove(); });
@@ -804,7 +836,7 @@ function updFilterCount(){ const n = (use!=='전체') + !yfull(); fcount.textCon
 map.on('click', e => {
   if (awPanelOn) awPanel(false); // 지도를 누르면 수상작 필터 창은 접힘 (수상작은 계속 보임)
   if (!(SHEET.matches || LAND.matches)) return;
-  if (map.queryRenderedFeatures(e.point, {layers:['pt','sel','cl', ...(awOn?['aw-pt','aw-cl','aw-sel']:[])]}).length) return;
+  if (map.queryRenderedFeatures(e.point, {layers:['pt','rep','sel','cl', ...(awOn?['aw-pt','aw-cl','aw-sel']:[])]}).length) return;
   cardTok++; if (card.classList.contains('show')) close();
   if (SHEET.matches) setSheet('peek'); else if (LAND.matches) setPanel(false);
 });
